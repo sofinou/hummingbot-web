@@ -22,10 +22,13 @@ describe("site config", () => {
     }
   });
 
-  it("sends Strategies to Botcamp's Strategy Library while the Hub isn't live", () => {
-    const strategies = nav.find((i) => i.label === "Strategies");
-    expect(strategies?.href).toBe(urls.strategyLibrary);
-    expect(strategies?.external).toBe(true);
+  it("links the Strategy Library and Education out to Botcamp", () => {
+    const library = nav.find((i) => i.label === "Strategy Library");
+    expect(library?.href).toBe(urls.strategyLibrary);
+    expect(library?.external).toBe(true);
+    const education = nav.find((i) => i.label === "Education");
+    expect(education?.href).toBe(urls.education);
+    expect(education?.external).toBe(true);
   });
 
   it("links Blog to the internal /blog route", () => {

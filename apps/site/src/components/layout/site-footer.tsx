@@ -1,6 +1,7 @@
 import { Github, MessageCircle, Twitter, Youtube } from "lucide-react";
 import Link from "next/link";
 import { footerLinks, urls } from "@/config/site";
+import { NewsletterForm } from "@/components/home/newsletter-form";
 import { Logo } from "./logo";
 
 const socials = [
@@ -23,6 +24,10 @@ export function SiteFooter() {
             The open source framework for market makers. Built by market makers
             worldwide.
           </p>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-foreground">Releases, new strategies and hackathon results, once a month.</p>
+            <NewsletterForm />
+          </div>
           <p className="text-xs text-ink-500">
             © {new Date().getFullYear()} Hummingbot Foundation. Apache 2.0.
           </p>

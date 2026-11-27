@@ -235,6 +235,9 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                   )}
                 >
                   {item.label}
+                  {isExternal(item.href) && (
+                    <ArrowUpRight className="ml-0.5 inline size-3.5 align-baseline text-muted-foreground" aria-hidden="true" />
+                  )}
                 </Link>
               ),
             )}
@@ -304,6 +307,9 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                       )}
                     >
                       {item.label}
+                      {isExternal(item.href) && (
+                        <ArrowUpRight className="ml-1 inline size-4 align-baseline text-muted-foreground" aria-hidden="true" />
+                      )}
                     </Link>
                   </li>
                 ),

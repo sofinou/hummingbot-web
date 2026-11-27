@@ -20,6 +20,11 @@ export const urls = {
   education: "https://www.botcamp.xyz",
   // Botcamp's Strategy Library: strategies and agents that clone into Condor.
   strategyLibrary: "https://www.botcamp.xyz/strategies",
+  // Botcamp's offers for exchanges and token issuers (MM services, connector builds, hackathons).
+  solutions: "https://www.botcamp.xyz/solutions",
+  hackathons: "https://www.botcamp.xyz/hackathons",
+  // Live volume reported by Hummingbot instances.
+  reporting: "https://reporting.hummingbot.org",
   rewards: "https://xrpliquid.com",
   install: "/install.sh",
   condorInstall: "/condor.sh",
@@ -31,6 +36,11 @@ export const docsPages = {
   controllers: `${DOCS}/strategies/v2-strategies/controllers`,
   hummingbotApi: `${DOCS}/hummingbot-api`,
   condor: `${DOCS}/condor`,
+  clientQuickstart: `${DOCS}/installation/hummingbot-client`,
+  condorQuickstart: `${DOCS}/installation/condor`,
+  hbotCli: `${DOCS}/client/hbot-cli`,
+  pureMarketMaking: `${DOCS}/strategies/v1-strategies/pure-market-making`,
+  buildConnectors: `${DOCS}/connectors/connectors`,
 } as const;
 
 export type NavItem = {
@@ -47,13 +57,13 @@ export const nav: NavItem[] = [
     children: [
       { label: "Get started", href: "/get-started", description: "Install Hummingbot and run your first bot, step by step" },
       { label: "Hummingbot", href: urls.docs, description: "Framework, strategies & connectors" },
-      { label: "Condor", href: `${DOCS}/condor`, description: "The harness for AI trading agents" },
+      { label: "Condor", href: `${DOCS}/condor`, description: "Optional AI harness for agent builders" },
     ],
   },
-  // The Hub (hub.hummingbot.org) isn't live yet; strategies are in Botcamp's library.
-  { label: "Strategies", href: urls.strategyLibrary, external: true },
+  // Botcamp hosts the Strategy Library and Education; the home links out to both.
+  { label: "Strategy Library", href: urls.strategyLibrary, external: true },
+  { label: "Education", href: urls.education, external: true },
   { label: "Exchanges", href: "/exchanges" },
-  { label: "Volumes", href: "/volumes" },
   { label: "Blog", href: "/blog" },
   {
     label: "About",
@@ -78,6 +88,7 @@ export const footerLinks: { label: string; href: string }[] = [
   { label: "Bounties", href: "/bounties" },
   { label: "Community", href: "/community" },
   { label: "Education", href: urls.education },
+  { label: "Solutions", href: urls.solutions },
 ];
 
 export const announcement = {

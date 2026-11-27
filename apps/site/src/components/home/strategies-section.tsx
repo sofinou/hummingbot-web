@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, BadgeCheck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck } from "lucide-react";
 import { urls } from "@/config/site";
 import { getLibraryStrategies } from "@/lib/strategy-library";
 
@@ -17,12 +17,12 @@ export async function StrategiesSection() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <p className={`${kicker} mb-4 text-muted-foreground`}>Strategy Library</p>
+            <p className={`${kicker} mb-4 text-muted-foreground`}>Strategy Library · on Botcamp</p>
             <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">
-              Strategies, ready to run.
+              Clone a strategy, run it tonight.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              Market making strategies and AI agents from the community, validated and ready to clone into Condor.
+              Market making strategies from the community, reviewed and ready to run.
             </p>
           </div>
           <a
@@ -31,7 +31,7 @@ export async function StrategiesSection() {
             rel="noreferrer"
             className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Browse the library <ArrowRight className="size-4" aria-hidden="true" />
+            Browse the Strategy Library <ArrowUpRight className="size-4" aria-hidden="true" />
           </a>
         </div>
 

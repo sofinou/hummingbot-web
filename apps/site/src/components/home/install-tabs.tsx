@@ -9,7 +9,8 @@ const ICONS = { phone: Smartphone, code: Code2 } as const;
 export type InstallTab = {
   id: string;
   label: string;
-  /** Base command (latest channel). The Dev toggle appends ` -s -- --dev`. */
+  /** Base command (latest channel). The Dev toggle appends ` -s -- --dev`.
+   *  Several commands go one per line; each gets its own prompt. */
   command: string;
   /** Dimmed comment line shown above the command. */
   comment?: string;
@@ -21,6 +22,12 @@ export type InstallTab = {
   description?: string;
   /** Icon shown next to the description. */
   icon?: keyof typeof ICONS;
+  /** Small line above the title (defaults to the tab label). */
+  kicker?: string;
+  /** One line under the description, e.g. the Docker alternative. */
+  footnote?: string;
+  /** A guide for this path. */
+  guide?: { label: string; href: string };
 };
 
 export function InstallTabs({ tabs }: { tabs: InstallTab[] }) {
@@ -98,20 +105,26 @@ export function InstallTabs({ tabs }: { tabs: InstallTab[] }) {
         {current.comment && (
           <p className="mb-2 select-none text-ink-500">{current.comment}</p>
         )}
-        <div className="flex items-center gap-3">
-          <span className="select-none text-ink-500" aria-hidden="true">
-            $
-          </span>
-          <code
-            className="flex-1 overflow-x-auto whitespace-nowrap text-foreground"
-            translate="no"
-          >
-            {command}
-          </code>
+        <div className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            {command.split("\n").map((line) => (
+              <div key={line} className="flex items-center gap-3">
+                <span className="select-none text-ink-500" aria-hidden="true">
+                  $
+                </span>
+                <code
+                  className="flex-1 overflow-x-auto whitespace-nowrap text-foreground"
+                  translate="no"
+                >
+                  {line}
+                </code>
+              </div>
+            ))}
+          </div>
           <CopyButton
             value={command}
             label="Copy command"
-            className="-mr-1 shrink-0"
+            className="-mr-1 -mt-1 shrink-0"
           />
         </div>
       </div>
@@ -124,7 +137,7 @@ export function InstallTabs({ tabs }: { tabs: InstallTab[] }) {
           )}
           <div>
             <p className="text-xs font-medium uppercase tracking-wider text-primary">
-              {current.label}
+              {current.kicker ?? current.label}
             </p>
             {current.title && (
               <h3 className="mt-1 text-lg font-semibold text-foreground">
@@ -135,6 +148,17 @@ export function InstallTabs({ tabs }: { tabs: InstallTab[] }) {
               <p className="mt-2 text-sm leading-relaxed text-ink-400 sm:text-base">
                 {current.description}
               </p>
+            )}
+            {current.footnote && (
+              <p className="mt-3 font-mono text-xs leading-relaxed text-ink-500">{current.footnote}</p>
+            )}
+            {current.guide && (
+              <a
+                href={current.guide.href}
+                className="mt-3 inline-block text-sm font-medium text-foreground underline decoration-primary underline-offset-4"
+              >
+                {current.guide.label}
+              </a>
             )}
           </div>
         </div>
