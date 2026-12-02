@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { HashAnchor } from "@/components/layout/hash-anchor";
+import { Analytics } from "@/components/layout/analytics";
 
 const satoshi = localFont({
   // Latin + Latin-1 subset of Satoshi-Variable.ttf (wght axis kept), as woff2.
@@ -28,11 +30,14 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${satoshi.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <HashAnchor />
+        <Analytics id={process.env.NEXT_PUBLIC_GA_ID} />
         {children}
       </body>
     </html>

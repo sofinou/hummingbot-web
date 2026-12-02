@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { docsPages, urls } from "@/config/site";
+import { docsPages, primaryCta } from "@/config/site";
 import { MarketDepthBackground } from "@/components/ui/market-depth-background";
 import { InstallTabs } from "./install-tabs";
 
@@ -8,7 +8,8 @@ import { InstallTabs } from "./install-tabs";
  * Home hero: Hummingbot is the open source framework for market makers, and
  * the first thing a visitor does is run a market making bot. The Hummingbot
  * Client (the `hbot` CLI) is the default path; Condor is offered next to it
- * for agent builders, not as the front door (Protect the Core).
+ * for people who run their bots from Claude or Telegram, not as the front
+ * door (Protect the Core).
  */
 export function Hero() {
   return (
@@ -26,24 +27,31 @@ export function Hero() {
             The open source framework for <span className="brand-highlight text-primary">market makers.</span>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-            Run market making bots on your own servers, across CEX and DEX venues: pure and cross-exchange market
-            making, Avellaneda, grids and LP. Open source, so you keep the keys and see every order.
+            Deploy a market making bot on your own server and leave it running, across CEX and DEX venues: pure and
+            cross-exchange market making, Avellaneda, grids and LP. Open source, so you keep the keys and see every
+            order.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Link
-              href={docsPages.clientQuickstart}
+              href={primaryCta.href}
+              data-cta="hero-run"
               className="inline-flex h-14 items-center justify-center rounded-md bg-primary px-8 text-lg font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Run a market making bot
               <ArrowRight className="ml-2 size-5" aria-hidden="true" />
             </Link>
-            <Link
-              href={urls.docs}
-              className="inline-flex h-14 items-center justify-center rounded-md border border-input bg-background/60 px-6 text-lg font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-muted"
-            >
-              Read the docs
-            </Link>
           </div>
+          {/* For visitors who don't come to run a bot themselves. */}
+          <p className="mt-5 text-base text-muted-foreground">
+            Or{" "}
+            <Link
+              href="/exchanges#add-your-exchange"
+              data-cta="hero-exchange"
+              className="font-medium text-foreground underline decoration-primary underline-offset-4"
+            >
+              add your exchange
+            </Link>
+          </p>
         </div>
 
         <div className="min-w-0">
@@ -53,26 +61,28 @@ export function Hero() {
                 id: "hummingbot",
                 label: "Hummingbot Client",
                 kicker: "Run a market making bot",
+                // The Docker path, as the docs' quickstart has it. `make install` (source)
+                // needs Conda and `conda activate hummingbot` first, so it's the
+                // footnote, not the copy-paste.
                 command:
-                  "git clone https://github.com/hummingbot/hummingbot.git\ncd hummingbot && make install\nhbot --help",
-                comment: "# The Hummingbot Client and its connectors, driven by the hbot CLI",
+                  "git clone https://github.com/hummingbot/hummingbot.git\ncd hummingbot\nmake setup && make deploy && make link-cli\nhbot --help",
+                comment: "# The Hummingbot Client in Docker, driven by the hbot CLI",
                 icon: "code",
                 title: "The hbot command line",
                 description:
                   "Create, start, stop and check a bot from the command line, or from your own scripts and agents. Self-hosted, on your own keys.",
-                footnote: "Prefer Docker? make setup && make deploy && make link-cli, then the same hbot commands.",
                 guide: { label: "hbot CLI guide", href: docsPages.hbotCli },
               },
               {
                 id: "condor",
                 label: "Condor",
-                kicker: "For agent builders",
+                kicker: "Run it from Claude or Telegram",
                 command: "curl -fsSL https://hummingbot.org/install-condor.sh | bash",
                 comment: "# Condor + Hummingbot API, in Docker",
                 icon: "phone",
                 title: "Condor AI Harness",
                 description:
-                  "An optional layer on top of Hummingbot: AI agents that suggest, tune or run your strategies. You manage it from Telegram or Claude.",
+                  "An optional layer on top of Hummingbot for people who'd rather not live in a terminal: start, check and tune your bots from Claude or Telegram, with AI agents that can run your strategies.",
                 guide: { label: "Condor quickstart", href: docsPages.condorQuickstart },
               },
             ]}

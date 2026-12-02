@@ -22,19 +22,20 @@ describe("site config", () => {
     }
   });
 
-  it("links the Strategy Library and Education out to Botcamp", () => {
-    const library = nav.find((i) => i.label === "Strategy Library");
-    expect(library?.href).toBe(urls.strategyLibrary);
-    expect(library?.external).toBe(true);
-    const education = nav.find((i) => i.label === "Education");
-    expect(education?.href).toBe(urls.education);
-    expect(education?.external).toBe(true);
+  it("links Strategies (the Strategy Library) and Learn (Education) out to Botcamp", () => {
+    const strategies = nav.find((i) => i.label === "Strategies");
+    expect(strategies?.href).toBe(urls.strategyLibrary);
+    expect(strategies?.external).toBe(true);
+    const learn = nav.find((i) => i.label === "Learn");
+    expect(learn?.href).toBe(urls.education);
+    expect(learn?.external).toBe(true);
   });
 
-  it("links Blog to the internal /blog route", () => {
-    const blog = nav.find((i) => i.label === "Blog");
+  it("puts Reporting and Solutions in the header, and Blog under About", () => {
+    expect(nav.find((i) => i.label === "Reporting")?.href).toBe("/reporting");
+    expect(nav.find((i) => i.label === "Solutions")?.href).toBe(urls.solutions);
+    const blog = nav.find((i) => i.label === "About")?.children?.find((c) => c.label === "Blog");
     expect(blog?.href).toBe("/blog");
-    expect(blog?.external).toBeFalsy();
     expect(urls.blog).toBe("/blog");
   });
 

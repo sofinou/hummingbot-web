@@ -28,7 +28,7 @@ export type Block =
   | { kind: "list"; items: string[]; ordered?: boolean }
   | { kind: "note"; tone: "tip" | "warn"; text: string }
   | { kind: "os"; mac: Block[]; linux: Block[]; windows: Block[] }
-  | { kind: "faq"; items: { q: string; a: Block[] }[] };
+  | { kind: "faq"; items: { q: string; a: Block[]; path?: GuidePath }[] };
 
 export type Step = {
   id: string;
@@ -39,6 +39,8 @@ export type Step = {
   client?: Block[];
   /** Shown after the path-specific part, for both paths. */
   outro?: Block[];
+  /** For later (updating, troubleshooting, uninstalling): listed after the numbered steps, unnumbered. */
+  reference?: boolean;
 };
 
 export const PATHS: Record<GuidePath, { name: string; tagline: string; pick: string; time: string }> = {
@@ -77,6 +79,10 @@ const DOCKER_MAC: Block[] = [
   { kind: "p", text: "You also need the Mac's command line tools (git and make). If you've never installed them:" },
   { kind: "cmd", lines: ["xcode-select --install"] },
 ];
+const DOCKER_MAC_CONDOR: Block[] = [
+  ...DOCKER_MAC,
+  { kind: "p", text: "Condor also needs [Homebrew](https://brew.sh): its installer uses it to add tmux." },
+];
 const DOCKER_WINDOWS: Block[] = [
   { kind: "p", text: "Hummingbot runs on Windows through **WSL2 with Ubuntu**. Open PowerShell as administrator, run this, then restart your computer:" },
   { kind: "cmd", lines: ["wsl --install -d Ubuntu"] },
@@ -102,8 +108,12 @@ export const STEPS: Step[] = [
       { kind: "list", items: ["**Disk:** 10 GB free (20 GB recommended).", "**Docker**, installed and running (see below)."] },
       {
         kind: "os",
-        mac: DOCKER_MAC,
-        linux: [{ kind: "p", text: "Nothing to install first: the installer adds Docker, git and the other tools it needs if they're missing. It may ask for your password (`sudo`)." }],
+        mac: DOCKER_MAC_CONDOR,
+        linux: [
+          { kind: "p", text: "Install Docker first. The installer adds git, curl, make and its other tools itself, but not Docker:" },
+          { kind: "cmd", lines: ["curl -fsSL https://get.docker.com | sh", "sudo usermod -aG docker $USER"] },
+          { kind: "p", text: "Close the terminal and open a new one so the last line takes effect. The installer may ask for your password (`sudo`)." },
+        ],
         windows: DOCKER_WINDOWS,
       },
       { kind: "note", tone: "tip", text: "Want Condor to message you on Telegram? You can add that during install or later. Not needed to start." },
@@ -128,34 +138,34 @@ export const STEPS: Step[] = [
     condor: [
       { kind: "p", text: "Open a terminal, make an empty folder and run the installer in it:" },
       { kind: "cmd", lines: ["mkdir hummingbot && cd hummingbot", `curl -fsSL ${CONDOR_INSTALL_URL} | bash`] },
-      {
-        kind: "p",
-        text: `Prefer to read the script before running it? [See its source on GitHub](${CONDOR_SCRIPT_SOURCE}), or download it, read it and then run it:`,
-      },
-      { kind: "cmd", lines: [`curl -fsSLo install-condor.sh ${CONDOR_INSTALL_URL}`, "less install-condor.sh", "bash install-condor.sh"] },
+      { kind: "p", text: `Prefer to read the script before running it? [See its source on GitHub](${CONDOR_SCRIPT_SOURCE}).` },
       { kind: "p", text: "**What the installer asks you**, and what to answer:" },
       {
         kind: "list",
         ordered: true,
         items: [
-          "**Telegram or Local.** Choose **Local** if you're not sure: you'll use Condor in your browser and need nothing else. Telegram needs a bot token from [@BotFather](https://t.me/BotFather) and your user ID from [@userinfobot](https://t.me/userinfobot). You can switch later with `make setup`.",
+          "**Telegram or Local.** Type **2** for **Local** if you're not sure (pressing Enter picks Telegram): you'll use Condor in your browser and need nothing else. Telegram needs a bot token from [@BotFather](https://t.me/BotFather) and your user ID from [@userinfobot](https://t.me/userinfobot). You can switch later with `make setup`.",
           "**Tailscale.** Answer `n` on your own computer. Answer `y` only on a server you'll reach from elsewhere.",
-          "**Pick an AI model now?** Optional. It's for Condor's AI agents; you can skip it and run `make pick-model` later. The first time, Condor downloads about 250 MB, which takes 1–3 minutes.",
-          "**Configure and launch Hummingbot API?** Answer **yes**. This is the part that runs your Hummingbot bots.",
+          "**Pick an AI model now?** Optional. It's for Condor's AI agents; you can skip it and run `make pick-model` later. Just before this question, Condor downloads about 250 MB of its own tools, which takes 1–3 minutes.",
+          "**Configure and launch Hummingbot API?** Answer **yes**. This is the part that runs your Hummingbot bots. Docker must be running at this point; if it isn't, the installer saves the settings and skips the launch.",
           "**Username, password and config password.** Choose your own and write them down. The config password encrypts your exchange keys and can't be changed later.",
         ],
       },
-      { kind: "p", text: "When it finishes you'll have two folders, `condor/` and `hummingbot-api/`, and Condor running in the background." },
+      { kind: "p", text: "When it finishes you'll have two folders, `condor/` and `hummingbot-api/`. Condor is installed but not started yet. Start it:" },
+      { kind: "cmd", lines: ["cd condor", "make run"] },
+      { kind: "p", text: "It runs in the background, in a tmux session called `condor`. The first start also builds the web dashboard, so give it a minute." },
     ],
     client: [
       { kind: "p", text: "Open a terminal and run:" },
-      { kind: "cmd", lines: ["git clone https://github.com/hummingbot/hummingbot.git", "cd hummingbot", "make setup", "make deploy", "make link-cli"] },
+      { kind: "cmd", lines: ["git clone https://github.com/hummingbot/hummingbot.git", "cd hummingbot", "make setup"] },
+      { kind: "p", text: "Before deploying, open `docker-compose.yml` and, under the `hummingbot` service, uncomment `command: tail -f /dev/null`. The container then waits for `hbot` commands instead of running the interactive client; running both in one container makes two bots fight over the same files. Then:" },
+      { kind: "cmd", lines: ["make deploy", "make link-cli"] },
       {
         kind: "list",
         items: [
           "`make setup` asks whether to include **Gateway**. Answer `n` unless you want to trade on decentralized exchanges (DEXs).",
           "`make deploy` downloads Hummingbot and starts it in Docker.",
-          "`make link-cli` adds the `hbot` command to your terminal.",
+          "`make link-cli` adds the `hbot` command to your terminal. If `hbot` isn't found afterwards, add the folder it names (often `~/.local/bin`) to your PATH.",
         ],
       },
     ],
@@ -164,8 +174,8 @@ export const STEPS: Step[] = [
     id: "verify",
     title: "Check that it works",
     condor: [
-      { kind: "p", text: "Inside the `condor` folder, run the health check. It lists anything that's wrong:" },
-      { kind: "cmd", lines: ["cd condor", "make doctor"] },
+      { kind: "p", text: "Still inside the `condor` folder, run the health check. It lists anything that's wrong:" },
+      { kind: "cmd", lines: ["make doctor"] },
       {
         kind: "list",
         items: [
@@ -177,7 +187,7 @@ export const STEPS: Step[] = [
     ],
     client: [
       { kind: "cmd", lines: ["hbot --version"] },
-      { kind: "p", text: "You should see the Hummingbot version number. The first time you use `hbot` it asks you to create a password. It encrypts your exchange keys: write it down, there's no way to recover it." },
+      { kind: "p", text: "You should see the Hummingbot version number. The first command that needs your keys (`hbot connect`, `hbot balance` or `hbot start`) asks for a **Keystore password**. It encrypts your exchange keys. Whatever you type first becomes the password, with no confirmation, so type carefully and write it down." },
     ],
   },
   {
@@ -212,24 +222,36 @@ export const STEPS: Step[] = [
       { kind: "cmd", lines: ["hbot connect binance --fields", "hbot connect binance", "hbot balance"] },
       { kind: "note", tone: "tip", text: "Want to practice first? Skip this step. In the next step you can run a bot with **simulated money** on real market prices, no keys needed." },
     ],
-    outro: [{ kind: "note", tone: "warn", text: "Never paste your API keys or passwords into a chat, an email or an AI assistant. Enter them only in Hummingbot. The Hummingbot team will never ask for them." }],
+    outro: [
+      { kind: "note", tone: "warn", text: "Never paste your API keys or passwords into a chat, an email or an AI assistant. Enter them only in Hummingbot. The Hummingbot team will never ask for them." },
+      { kind: "p", text: "Your keys stay on your machine, encrypted with your password. Anyone who can use that machine can trade with them, so keep it secure." },
+    ],
   },
   {
     id: "first-bot",
     title: "Run your first bot",
-    intro: [{ kind: "p", text: "Start with a small amount you'd be fine losing while you learn how the bot behaves." }],
+    intro: [
+      {
+        kind: "list",
+        items: [
+          "**Bots can lose money.** A strategy that worked yesterday can lose today. Start with an amount you'd be fine losing while you learn how the bot behaves.",
+          "**You pay exchange fees** on every trade, and each exchange has a minimum order size.",
+          "**Set a loss limit.** In Condor, that's the bot's max drawdown.",
+        ],
+      },
+    ],
     condor: [
       {
         kind: "list",
         ordered: true,
         items: [
-          "Go to **Bots → Editor** and click **+ New config**. Pick a template, for example `pmm_mister` (market making) or `grid_strike` (grid trading), and set the exchange, trading pair and amount.",
-          "Go to **Bots → Deploy bot**. Choose your config and the account `master_account`, and set a **Max global drawdown**: the bot stops if it loses that much.",
+          "Go to **Bots → Editor** and click **+** (New config from template). Pick a template, for example `pmm_mister` (market making) or `grid_strike` (grid trading), give it a **Config ID**, and set `connector_name`, `trading_pair` and `total_amount_quote`.",
+          "Go to **Bots**, click **Select all**, then **Deploy bot**. Choose your config, open **Advanced Settings** (the account is already `master_account`) and set **Max Global Drawdown**: a loss limit in the quote currency, such as USDT. Click **Deploy**.",
           "Watch it in the bot's KPIs and **Logs**.",
           "Click **Stop bot** when you're done.",
         ],
       },
-      { kind: "p", text: "Or skip the setup: pick a ready-made strategy in the [Strategy Library](https://www.botcamp.xyz/strategies) and click **Clone to Condor**." },
+      { kind: "p", text: "Or start from a ready-made agent: in the [Strategy Library](https://www.botcamp.xyz/strategies), sign in, open an approved agent and click **Clone to Condor**. It gives you the agent's slug to pull in Condor (**Hub → Pull agents**)." },
     ],
     client: [
       { kind: "p", text: "**Practice with simulated money** (no exchange keys needed). This runs a simple market-making bot on Binance's real prices with a fake balance:" },
@@ -243,13 +265,15 @@ export const STEPS: Step[] = [
       },
       { kind: "p", text: "`hbot status` shows your simulated balance and the orders the bot keeps on the market. Follow it live with `hbot logs -f` (Ctrl+C to stop watching) and stop the bot with `hbot stop`." },
       { kind: "p", text: "**With real money**, once your exchange is connected:" },
-      { kind: "cmd", lines: ["hbot create simple_pmm --name live.yml --set exchange=binance --set trading_pair=BTC-USDT", "hbot start --replace"] },
-      { kind: "p", text: "Next, try the strategies under [Strategies](/docs/strategies) or the ready-made ones in the [Strategy Library](https://www.botcamp.xyz/strategies)." },
+      { kind: "cmd", lines: ["hbot create simple_pmm --name live.yml --set exchange=binance --set trading_pair=BTC-USDT --set order_amount=0.001", "hbot start --replace"] },
+      { kind: "p", text: "`order_amount` is in the base asset: 0.001 BTC per order here. Without it the script uses 0.01 BTC." },
     ],
+    outro: [{ kind: "p", text: "Hummingbot is open source software provided as is, under the Apache 2.0 license. Nothing here is financial advice." }],
   },
   {
     id: "manage",
     title: "Keep it running and up to date",
+    reference: true,
     condor: [
       { kind: "p", text: "Inside the `condor` folder:" },
       {
@@ -269,26 +293,12 @@ export const STEPS: Step[] = [
       { kind: "cmd", lines: ["docker compose down"] },
       { kind: "p", text: "**To update**, inside the `hummingbot` folder:" },
       { kind: "cmd", lines: ["docker compose down", "docker pull hummingbot/hummingbot:latest", "docker compose up -d", "make link-cli"] },
-      { kind: "p", text: "Prefer the classic full-screen interface? Run `docker attach hummingbot`. Press Ctrl+P, then Ctrl+Q, to leave it without stopping the bot." },
     ],
-  },
-  {
-    id: "uninstall",
-    title: "Uninstall",
-    intro: [{ kind: "note", tone: "warn", text: "This deletes your saved exchange keys and bot history. Stop your bots first." }],
-    condor: [
-      { kind: "p", text: "From the folder that holds `condor/` and `hummingbot-api/`:" },
-      { kind: "cmd", lines: ["(cd condor && make stop)", "(cd hummingbot-api && docker compose down -v)", "rm -rf condor hummingbot-api"] },
-    ],
-    client: [
-      { kind: "p", text: "From the folder that holds `hummingbot/`:" },
-      { kind: "cmd", lines: ["(cd hummingbot && docker compose down)", "docker rmi hummingbot/hummingbot", "rm -rf hummingbot"] },
-    ],
-    outro: [{ kind: "p", text: "Delete the API keys on your exchange's website too." }],
   },
   {
     id: "troubleshooting",
     title: "If something goes wrong",
+    reference: true,
     intro: [
       {
         kind: "faq",
@@ -310,6 +320,7 @@ export const STEPS: Step[] = [
           { q: "Commands fail on Windows", a: [{ kind: "p", text: "Run them in the **Ubuntu** app (WSL2), not in PowerShell or Command Prompt." }] },
           {
             q: "\"Address already in use\" (port 8088 or 8000)",
+            path: "condor",
             a: [
               { kind: "p", text: "Another program is using that port. See which one, and close it:" },
               { kind: "cmd", lines: ["lsof -i :8088"] },
@@ -317,7 +328,8 @@ export const STEPS: Step[] = [
           },
           { q: "The install stops or gets \"Killed\"", a: [{ kind: "p", text: "Your machine ran out of memory. Hummingbot needs at least 4 GB of RAM; on a small server, add swap space or pick a bigger one." }] },
           {
-            q: "My Telegram bot doesn't answer (Condor)",
+            q: "My Telegram bot doesn't answer",
+            path: "condor",
             a: [
               { kind: "p", text: "Check `TELEGRAM_TOKEN` and `ADMIN_USER_ID` in `condor/.env`, then look for errors in Condor's session (Ctrl+B, then D, to leave it):" },
               { kind: "cmd", lines: ["tmux attach -t condor"] },
@@ -329,14 +341,16 @@ export const STEPS: Step[] = [
             a: [{ kind: "p", text: "Check that the key has read and trade permissions, that its IP allowlist includes your machine, and, on some exchanges, that websocket access is on." }],
           },
           {
-            q: "Bots start but show no data (Condor)",
+            q: "Bots start but show no data",
+            path: "condor",
             a: [
               { kind: "p", text: "Reset the API's message broker, inside the `hummingbot-api` folder:" },
               { kind: "cmd", lines: ["make emqx-auth-reset"] },
             ],
           },
           {
-            q: "\"CONFIG_PASSWORD does not match\" (Condor)",
+            q: "\"CONFIG_PASSWORD does not match\"",
+            path: "condor",
             a: [{ kind: "p", text: "The config password can't be changed after install. Put the original back in `hummingbot-api/.env`. If it's lost, delete `hummingbot-api/bots/credentials/` and add your keys again." }],
           },
         ],
@@ -345,21 +359,20 @@ export const STEPS: Step[] = [
     ],
   },
   {
-    id: "risks",
-    title: "Before you use real money",
-    intro: [
-      {
-        kind: "list",
-        items: [
-          "**Bots can lose money.** Markets move fast, and a strategy that worked yesterday can lose today. Start small.",
-          "**You pay exchange fees** on every trade, and each exchange has a minimum order size.",
-          "**Set a loss limit.** In Condor, that's the bot's max drawdown.",
-          "**Your keys stay on your machine**, encrypted with your password. Anyone who can use that machine can trade with them, so keep it secure.",
-          "**Never share** keys, passwords or wallet private keys, including with AI assistants or with \"support\" messaging you first.",
-        ],
-      },
-      { kind: "p", text: "Hummingbot is open source software provided as is, under the Apache 2.0 license. Nothing here is financial advice." },
+    id: "uninstall",
+    title: "Uninstall",
+    reference: true,
+    intro: [{ kind: "note", tone: "warn", text: "This deletes your saved exchange keys and bot history. Stop your bots first." }],
+    condor: [
+      { kind: "p", text: "From the folder that holds `condor/` and `hummingbot-api/`:" },
+      { kind: "cmd", lines: ["(cd condor && make stop)", "(cd hummingbot-api && docker compose down -v)", "rm -rf condor hummingbot-api"] },
+      { kind: "p", text: "Bots you deployed run in their own containers. List them with `docker ps -a` and remove each with `docker rm -f <name>`." },
     ],
+    client: [
+      { kind: "p", text: "From the folder that holds `hummingbot/`:" },
+      { kind: "cmd", lines: ["(cd hummingbot && docker compose down)", "docker rmi hummingbot/hummingbot", "rm -rf hummingbot", "rm \"$(command -v hbot)\""] },
+    ],
+    outro: [{ kind: "p", text: "Delete the API keys on your exchange's website too." }],
   },
 ];
 
@@ -391,7 +404,9 @@ function blockToMd(b: Block): string {
         .map((os) => `**On ${OS_LABEL[os]}:**\n\n${blocksToMd(b[os])}`)
         .join("\n\n");
     case "faq":
-      return b.items.map((f) => `#### ${f.q}\n\n${blocksToMd(f.a)}`).join("\n\n");
+      return b.items
+        .map((f) => `#### ${f.q}${f.path ? ` (${PATHS[f.path].name})` : ""}\n\n${blocksToMd(f.a)}`)
+        .join("\n\n");
   }
 }
 
@@ -413,7 +428,7 @@ export function guideToMarkdown(): string {
       `${SITE_URL}/docs/hummingbot-api). Trading on DEXs? See [Gateway](${SITE_URL}/docs/gateway).`,
   ];
   STEPS.forEach((s, i) => {
-    out.push(`## ${i + 1}. ${s.title}`);
+    out.push(s.reference ? `## ${s.title}` : `## ${i + 1}. ${s.title}`);
     if (s.intro) out.push(blocksToMd(s.intro));
     if (s.condor) out.push(`### With Condor\n\n${blocksToMd(s.condor)}`);
     if (s.client) out.push(`### With Hummingbot Client\n\n${blocksToMd(s.client)}`);

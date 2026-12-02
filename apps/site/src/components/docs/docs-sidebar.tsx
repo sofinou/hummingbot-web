@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@hummingbot/ui";
 import type { DocNavNode } from "@/lib/docs";
 
@@ -78,7 +78,6 @@ function Row({ node, active, onNavigate }: { node: DocNavNode; active: boolean; 
         )}
       >
         <span className="truncate">{node.title}</span>
-        {node.external && <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />}
       </Link>
     </li>
   );

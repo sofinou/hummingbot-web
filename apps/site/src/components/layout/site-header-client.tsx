@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { cn } from "@hummingbot/ui";
-import { nav, primaryCta, urls, type NavItem } from "@/config/site";
+import { nav, urls, type NavItem } from "@/config/site";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -116,7 +116,6 @@ function NavDropdown({ item, active }: { item: NavItem; active: boolean }) {
                 >
                   <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
                     {child.label}
-                    {isExternal(child.href) && <ArrowUpRight className="size-3.5 opacity-60" aria-hidden="true" />}
                   </span>
                   {child.description && (
                     <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{child.description}</span>
@@ -171,15 +170,10 @@ function MobileSection({ item, active, onNavigate }: { item: NavItem; active: bo
   );
 }
 
-/** Links that leave the site (Botcamp's education, XRPL rewards), quieter than the nav. */
-const SIDE_LINKS = [
-  { label: "Education", href: urls.education },
-  { label: "Rewards", href: urls.rewards },
-] as const;
 
 /**
  * The header in the unified site's design: a sticky frosted bar with the
- * logo, a right-aligned nav with dropdowns, then the external links, the
+ * logo, a right-aligned nav with dropdowns, then the
  * GitHub repo with its stars, the theme toggle and the primary button.
  */
 export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactNode }) {
@@ -211,13 +205,14 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
         ref={headerRef}
         className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-md"
       >
-        <div className="flex h-16 items-center px-4 sm:px-6 xl:px-8">
+        {/* The bar spans the window (logo and controls near its edges); pages keep max-w-7xl. */}
+        <div className="flex h-16 w-full items-center px-4 md:px-8">
           <Logo />
 
           {/* The full nav needs about 1200px next to the logo and the right
               side; below that it lives in the menu button. */}
           <nav
-            className="ml-8 mr-5 hidden gap-7 xl:flex xl:flex-1 xl:items-center xl:justify-end 2xl:gap-8"
+            className="ml-8 mr-3 hidden gap-7 xl:flex xl:flex-1 xl:items-center xl:justify-end 2xl:gap-8"
             aria-label="Primary"
           >
             {nav.map((item) =>
@@ -235,36 +230,15 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                   )}
                 >
                   {item.label}
-                  {isExternal(item.href) && (
-                    <ArrowUpRight className="ml-0.5 inline size-3.5 align-baseline text-muted-foreground" aria-hidden="true" />
-                  )}
                 </Link>
               ),
             )}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="-mr-2 ml-auto flex items-center gap-2">
             <span aria-hidden="true" className="mr-1 hidden h-6 w-px bg-border xl:block" />
-            {SIDE_LINKS.map(({ label, href }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className="hidden items-center gap-1 whitespace-nowrap px-2 text-sm text-muted-foreground hover:text-foreground 2xl:inline-flex"
-              >
-                {label} <ArrowUpRight className="size-3.5 opacity-60" aria-hidden="true" />
-              </a>
-            ))}
             {githubWidget && <span className="hidden px-2 sm:inline-flex">{githubWidget}</span>}
             <ThemeToggle />
-            <Link
-              href={primaryCta.href}
-              {...externalProps(primaryCta.href)}
-              className="hidden h-9 items-center justify-center whitespace-nowrap rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 sm:inline-flex"
-            >
-              {primaryCta.label}
-            </Link>
             <button
               ref={menuButton}
               type="button"
@@ -307,34 +281,11 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                       )}
                     >
                       {item.label}
-                      {isExternal(item.href) && (
-                        <ArrowUpRight className="ml-1 inline size-4 align-baseline text-muted-foreground" aria-hidden="true" />
-                      )}
                     </Link>
                   </li>
                 ),
               )}
-              {SIDE_LINKS.map(({ label, href }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-1 rounded-md px-3 py-2.5 text-base font-medium text-foreground hover:bg-card hover:text-primary"
-                  >
-                    {label} <ArrowUpRight className="size-4 opacity-60" aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
             </ul>
-            <Link
-              href={primaryCta.href}
-              {...externalProps(primaryCta.href)}
-              onClick={() => setOpen(false)}
-              className="mt-4 flex h-10 items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground sm:hidden"
-            >
-              {primaryCta.label}
-            </Link>
           </nav>
         )}
       </header>

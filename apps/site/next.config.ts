@@ -24,8 +24,15 @@ const nextConfig: NextConfig = {
       // Short vanity aliases: /install.sh → Hummingbot, /condor.sh → Condor.
       { source: "/install.sh", destination: `${DEPLOY_RAW}/install-hummingbot.sh`, permanent: false },
       { source: "/condor.sh", destination: `${DEPLOY_MAIN}/setup.sh`, permanent: false },
-      // The Condor install page is the Condor path of the get-started guide.
-      { source: "/get-condor", destination: "/get-started?path=condor", permanent: false },
+      // The reported-volume dashboard is /reporting (ported from reporting-v2).
+      { source: "/volumes", destination: "/reporting", permanent: false },
+      // Bounties are no longer a page: connector requests live on /exchanges.
+      { source: "/bounties", destination: "/exchanges#add-your-exchange", permanent: false },
+      { source: "/bounties.md", destination: "/exchanges.md", permanent: false },
+      // The get-started guide is parked (app/_parked): its URLs go to the docs' install pages.
+      { source: "/get-started", destination: "/docs/installation", permanent: false },
+      { source: "/get-started.md", destination: "/docs/installation", permanent: false },
+      { source: "/get-condor", destination: "/docs/installation/condor", permanent: false },
 
       // The blog lives on this site (/blog). Legacy mkdocs post paths
       // (/blog/posts/<slug>) redirect to the flat /blog/<slug> routes.

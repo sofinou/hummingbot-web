@@ -17,7 +17,7 @@ export function SiteFooter() {
       {/* Streamlined single-row footer: brand block + tagline on the left,
           socials on the right, with the copyright line folded in below.
           Stacks on mobile, splits left/right on desktop. */}
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 md:flex-row md:px-6 md:items-start md:justify-between">
         <div className="flex max-w-md flex-col gap-4">
           <Logo />
           <p className="text-sm text-ink-500 text-pretty">
@@ -34,13 +34,20 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-6 md:items-end">
-        <nav aria-label="More" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          {footerLinks.map(({ label, href }) => (
-            <Link key={href} href={href} className="text-ink-400 hover:text-foreground">
-              {label}
-            </Link>
-          ))}
-        </nav>
+        {footerLinks.length > 0 && (
+          <nav aria-label="More" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            {footerLinks.map(({ label, href }) => (
+              <Link
+                key={href}
+                href={href}
+                {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                className="text-ink-400 hover:text-foreground"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className="flex gap-1">
           {socials.map(({ label, href, Icon }) => (
             <a

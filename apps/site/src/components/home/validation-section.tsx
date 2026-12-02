@@ -1,97 +1,72 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { backers, exchanges } from "@hummingbot/brand";
 import { urls } from "@/config/site";
 import { ThemedLogo } from "@/components/ui/themed-logo";
-import { getReportingMetrics } from "@/lib/reporting";
-import { formatUsd } from "@/lib/volumes";
+import { REPORTED } from "@/lib/reporting-headline";
+import { SectionHeader } from "./section-header";
 
 const kicker = "font-mono text-[11px] font-bold uppercase tracking-[0.18em]";
-const count = (n: number) => new Intl.NumberFormat("en-US").format(n);
 
-// Venues with live connectors; Vega and Ripple stay off the strip.
-const VENUES = exchanges.filter((e) => e.name !== "Vega" && e.name !== "Ripple");
+const STATS = [
+  { value: REPORTED.volume, label: "Total trade volume" },
+  { value: REPORTED.instances, label: "Hummingbot instances" },
+  { value: REPORTED.connectors, label: "Connectors reporting volume" },
+];
 
 /**
- * Validation: proof Hummingbot runs in production. The numbers Hummingbot
- * instances report to reporting.hummingbot.org, then the venues it connects
- * to and who backs it.
+ * Validation: proof Hummingbot runs in production, as hummingbot.org shows
+ * it. The volume Hummingbot instances report to reporting.hummingbot.org,
+ * the exchanges and protocols that sponsor it, and who backs it.
  */
-export async function ValidationSection() {
-  const m = await getReportingMetrics();
-  const totals = [
-    { label: "Traded through Hummingbot", value: formatUsd(m.totals.volumeUsd) },
-    { label: "Bot instances reporting", value: count(m.totals.instances) },
-    { label: "Connectors in use", value: count(m.totals.connectors) },
-  ];
-  const last24h = [
-    { label: "volume", value: formatUsd(m.last24h.volumeUsd) },
-    { label: "instances running", value: count(m.last24h.instances) },
-    { label: "connectors active", value: count(m.last24h.connectors) },
-  ];
-
+export function ValidationSection() {
   return (
-    <section id="validation" className="w-full scroll-mt-16 border-b border-border bg-card py-20 md:py-28">
+    <section id="validation" className="w-full scroll-mt-16 border-b border-border bg-card py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className={`${kicker} mb-4 text-muted-foreground`}>In production</p>
-            <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">
-              Market making, every day.
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              Every Hummingbot instance reports its volume. These are the numbers from reporting.hummingbot.org.
-            </p>
-          </div>
-          <a
-            href={m.source}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md border border-border px-5 text-base font-medium transition-colors hover:bg-muted"
-          >
-            See the live report <ArrowUpRight className="size-4" aria-hidden="true" />
-          </a>
-        </div>
+        <SectionHeader
+          eyebrow="In production"
+          title="Many individuals and institutions run Hummingbot."
+          lede={`Aggregated trade volume reported by Hummingbot instances, ${REPORTED.window}.`}
+          action={
+            <Link
+              href={REPORTED.source}
+              data-cta="home-reporting"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md border border-border px-5 text-base font-medium transition-colors hover:bg-muted"
+            >
+              Open the reporting dashboard <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          }
+        />
 
-        <dl className="mt-12 grid overflow-hidden rounded-2xl border border-border bg-background md:grid-cols-3">
-          {totals.map((s, i) => (
+        {/* One row at every width: on a phone the three numbers fit side by side. */}
+        <dl className="mt-10 grid grid-cols-3 overflow-hidden rounded-2xl border border-border bg-background md:mt-12">
+          {STATS.map((s, i) => (
             <div
               key={s.label}
-              className={`flex flex-col-reverse justify-end gap-2 px-6 py-8 ${i > 0 ? "border-t border-border md:border-l md:border-t-0" : ""}`}
+              className={`flex flex-col-reverse justify-end gap-2 px-3 py-5 sm:px-6 sm:py-8 ${i > 0 ? "border-l border-border" : ""}`}
             >
-              <dt className={`${kicker} text-muted-foreground`}>
-                {s.label} · {m.totalsWindow}
+              <dt className="font-mono text-[10px] font-bold uppercase leading-snug tracking-[0.14em] text-muted-foreground sm:text-[11px] sm:tracking-[0.18em]">
+                {s.label}
               </dt>
-              <dd className="text-4xl font-bold tabular-nums tracking-tight md:text-5xl">{s.value}</dd>
+              <dd className="text-2xl font-bold tabular-nums tracking-tight sm:text-4xl md:text-5xl">{s.value}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 rounded-xl border border-border px-5 py-4 text-sm text-muted-foreground">
-          <span className={`${kicker} inline-flex items-center gap-2 text-foreground`}>
-            <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-            Last 24 hours
-          </span>
-          {last24h.map((d) => (
-            <span key={d.label}>
-              <strong className="font-semibold tabular-nums text-foreground">{d.value}</strong> {d.label}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-14 flex flex-col gap-8">
+        <div className="mt-10 flex flex-col gap-8 md:mt-14">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
-            <p className={`${kicker} shrink-0 text-muted-foreground lg:w-44`}>Connectors for</p>
-            <ul className="flex flex-wrap items-center gap-x-10 gap-y-6">
-              {VENUES.map((logo) => (
-                <li key={logo.name}>
-                  <ThemedLogo dark={logo.dark} light={logo.light} alt={logo.name} className="h-6 w-auto opacity-80" />
+            <p className={`${kicker} shrink-0 text-muted-foreground lg:w-44`}>Sponsored by</p>
+            <ul className="-mx-4 flex items-center gap-x-8 gap-y-5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+              {exchanges.map((logo) => (
+                <li key={logo.name} className="shrink-0">
+                  {/* A fixed box: the files have different padding and shapes, object-contain evens them out. */}
+                  <ThemedLogo dark={logo.dark} light={logo.light} alt={logo.name} className="h-9 w-28 object-contain opacity-90" />
                 </li>
               ))}
-              <li>
+              <li className="shrink-0">
                 <Link
                   href={urls.exchanges}
-                  className="text-sm font-medium underline decoration-primary underline-offset-4 hover:text-foreground"
+                  className="whitespace-nowrap text-sm font-medium underline decoration-primary underline-offset-4 hover:text-foreground"
                 >
                   All exchanges
                 </Link>
@@ -100,14 +75,14 @@ export async function ValidationSection() {
           </div>
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
             <p className={`${kicker} shrink-0 text-muted-foreground lg:w-44`}>Backed and trusted by</p>
-            <ul className="flex flex-wrap items-center gap-x-10 gap-y-6">
+            <ul className="-mx-4 flex items-center gap-x-8 gap-y-6 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
               {backers.map((logo) => (
-                <li key={logo.name}>
+                <li key={logo.name} className="shrink-0">
                   <ThemedLogo
                     dark={logo.dark}
                     light={logo.light}
                     alt={logo.name}
-                    className="h-6 w-auto opacity-60 grayscale"
+                    className="h-8 w-auto opacity-70 grayscale sm:h-10"
                   />
                 </li>
               ))}

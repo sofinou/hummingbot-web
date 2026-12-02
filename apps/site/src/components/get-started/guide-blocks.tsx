@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { AlertTriangle, ChevronDown, Lightbulb } from "lucide-react";
 import { CopyButton } from "@hummingbot/ui";
 import type { Block } from "@/lib/get-started";
-import { OsTabs } from "./guide-client";
+import { ForPath, OsPanels } from "./guide-client";
 
 const TOKEN = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
 
@@ -112,7 +112,7 @@ export function GuideBlock({ block }: { block: Block }) {
     }
     case "os":
       return (
-        <OsTabs
+        <OsPanels
           panels={{
             mac: <GuideBlocks blocks={block.mac} />,
             linux: <GuideBlocks blocks={block.linux} />,
@@ -121,19 +121,32 @@ export function GuideBlock({ block }: { block: Block }) {
         />
       );
     case "faq":
+      // Items for one path hide on the other; each item draws its own top
+      // rule, and -mt-px tucks the first under the box's border.
       return (
-        <div className="divide-y divide-border rounded-xl border border-border">
-          {block.items.map((f) => (
-            <details key={f.q} className="group px-4 py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <div className="mt-3 space-y-3">
-                <GuideBlocks blocks={f.a} />
-              </div>
-            </details>
-          ))}
+        <div className="overflow-hidden rounded-xl border border-border">
+          <div className="-mt-px">
+            {block.items.map((f) => {
+              const item = (
+                <details className="group border-t border-border px-4 py-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <GuideBlocks blocks={f.a} />
+                  </div>
+                </details>
+              );
+              return f.path ? (
+                <ForPath key={f.q} path={f.path}>
+                  {item}
+                </ForPath>
+              ) : (
+                <Fragment key={f.q}>{item}</Fragment>
+              );
+            })}
+          </div>
         </div>
       );
   }

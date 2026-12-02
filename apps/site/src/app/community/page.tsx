@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Award, MessageCircle, Code2, Gift } from "lucide-react";
+import { ArrowRight, Award, MessageCircle, Code2, Gift } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { PageIntro, pageContainer } from "@/components/layout/page-intro";
 import { urls } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -41,19 +42,17 @@ export default function CommunityPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-16">
-        <header className="mb-14">
-          <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-            Built by a global <span className="brand-highlight text-primary">community</span>
-          </h1>
-          <p className="mt-4 max-w-2xl text-pretty text-lg text-ink-400">
-            A worldwide network of algorithmic traders, market makers, and
-            developers who use and build the Hummingbot ecosystem. Here&apos;s
-            how to get involved.
-          </p>
-        </header>
+      <main className={`${pageContainer} flex-1 pb-16`}>
+        <PageIntro
+          title={
+            <>
+              Built by a global <span className="brand-highlight text-primary">community</span>
+            </>
+          }
+          lede="A worldwide network of algorithmic traders, market makers, and developers who use and build the Hummingbot ecosystem. Here's how to get involved."
+        />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map(({ icon: Icon, title, body, cta }) => (
             <section key={title} className="flex flex-col rounded-xl border border-ink-800 bg-card p-6">
               <Icon className="size-6 text-primary" aria-hidden="true" />
@@ -66,15 +65,15 @@ export default function CommunityPage() {
                 className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
               >
                 {cta.label}
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <ArrowRight className="size-4" aria-hidden="true" />
               </a>
             </section>
           ))}
         </div>
 
-        <section className="mt-12 rounded-xl border border-ink-800 bg-ink-999/40 p-6 text-center">
+        <section className="mt-12 max-w-3xl">
           <h2 className="text-lg font-semibold">Code of conduct</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-400 text-pretty">
+          <p className="mt-2 text-sm text-ink-400 text-pretty">
             All community members are expected to be respectful, helpful, and
             constructive. We&apos;re here to help each other build better trading
             systems in the open.

@@ -1,72 +1,89 @@
-import { ArrowUpRight, BadgeCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck } from "lucide-react";
 import { urls } from "@/config/site";
-import { getLibraryStrategies } from "@/lib/strategy-library";
+import { getStrategiesBySlug } from "@/lib/strategy-library";
+import { SectionHeader } from "./section-header";
 
-const kicker = "font-mono text-[11px] font-bold uppercase tracking-[0.18em]";
+// Picked from the catalogue for earning without a bet on price. What each
+// earns and where comes from its own description on Botcamp.
+// `title` shortens a catalogue name that is too long for a card.
+const PICKS: { slug: string; earns: string; venue: string; title?: string }[] = [
+  { slug: "churn", earns: "Volume, no crypto price risk", venue: "Binance" },
+  {
+    slug: "midas-market-maker-w-adverse-selection-detection-dynamic-hedging-position-sizing-self-correcting-logic",
+    earns: "Spread, basis and funding, delta-neutral",
+    venue: "Bitget",
+    title: "MIDAS Market Maker",
+  },
+  { slug: "theta-covered-call-hedge-desk", earns: "Funding, hedged with a perp", venue: "Derive" },
+];
 
 /**
  * Strategies on the home: Botcamp's Strategy Library, where strategies and
- * agents are validated and clone into Condor. Three real ones from its public
- * catalogue, then the way to the rest.
+ * agents are validated and clone into Condor. Three hedged ones from its
+ * public catalogue, each with what it earns (what someone farming volume,
+ * points or funding looks for), then the way to the rest.
  */
 export async function StrategiesSection() {
-  const strategies = await getLibraryStrategies(3);
+  const strategies = await getStrategiesBySlug(PICKS.map((p) => p.slug));
 
   return (
-    <section id="strategies" className="w-full scroll-mt-16 border-b border-border py-20 md:py-28">
+    <section id="strategies" className="w-full scroll-mt-16 border-b border-border py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className={`${kicker} mb-4 text-muted-foreground`}>Strategy Library · on Botcamp</p>
-            <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">
-              Clone a strategy, run it tonight.
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              Market making strategies from the community, reviewed and ready to run.
-            </p>
-          </div>
-          <a
-            href={urls.strategyLibrary}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Browse the Strategy Library <ArrowUpRight className="size-4" aria-hidden="true" />
-          </a>
-        </div>
+        <SectionHeader
+          eyebrow="Strategy Library · on Botcamp"
+          title="Clone a strategy, run it tonight."
+          lede="Hedged strategies from the community: volume, spread and funding without a bet on price. Reviewed and ready to run."
+          action={
+            <a
+              href={urls.strategyLibrary}
+              data-cta="home-strategy-library"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Browse the Strategy Library <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          }
+        />
 
         {strategies.length > 0 && (
           <ul className="mt-12 grid gap-4 md:grid-cols-3">
-            {strategies.map((s) => (
-              <li key={s.slug}>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hub-card group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-foreground">
-                      <BadgeCheck className="size-3.5" aria-hidden="true" /> Validated
+            {strategies.map((s) => {
+              const pick = PICKS.find((p) => p.slug === s.slug);
+              return (
+                <li key={s.slug}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cta={`strategy-${s.slug.slice(0, 32)}`}
+                    className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-foreground">
+                        <BadgeCheck className="size-3.5" aria-hidden="true" /> Validated
+                      </span>
+                      <span className="text-xs text-muted-foreground">{s.free ? "Free" : "Members"}</span>
                     </span>
-                    <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {s.free ? "Free" : "Members"}
-                      <ArrowUpRight
-                        className="size-4 transition-colors group-hover:text-foreground"
-                        aria-hidden="true"
-                      />
+                    <span className="mt-5 line-clamp-2 text-xl font-semibold leading-snug tracking-tight">
+                      {pick?.title ?? s.name}
                     </span>
-                  </span>
-                  <span className="mt-5 text-xl font-semibold leading-snug tracking-tight">{s.name}</span>
-                  {s.description && (
-                    <span className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                      {s.description}
-                    </span>
-                  )}
-                  {s.author && <span className="mt-5 text-xs text-muted-foreground">by {s.author}</span>}
-                </a>
-              </li>
-            ))}
+                    {pick && (
+                      <span className="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm">
+                        <span className="font-semibold text-foreground">{pick.earns}</span>
+                        <span className="font-mono text-xs text-muted-foreground">{pick.venue}</span>
+                      </span>
+                    )}
+                    {s.description && (
+                      <span className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                        {s.description.replace(/\*\*/g, "")}
+                      </span>
+                    )}
+                    {s.author && <span className="mt-auto pt-5 text-xs text-muted-foreground">by {s.author}</span>}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

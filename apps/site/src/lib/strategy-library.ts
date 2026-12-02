@@ -51,3 +51,27 @@ export async function getLibraryStrategies(limit = 3): Promise<LibraryStrategy[]
     return [];
   }
 }
+
+/**
+ * Specific strategies from the catalogue, in the order given (the home picks
+ * hedged ones). Reads up to a few catalogue pages; listings that aren't found
+ * are skipped, and if none are, falls back to the first ones.
+ */
+export async function getStrategiesBySlug(slugs: string[], fallback = 3): Promise<LibraryStrategy[]> {
+  const found = new Map<string, LibraryStrategy>();
+  let first: LibraryStrategy[] = [];
+  try {
+    for (let page = 1; page <= 3 && found.size < slugs.length; page++) {
+      const res = await fetch(`${urls.education}/api/agents?page=${page}`, { next: { revalidate: 3600 } });
+      if (!res.ok) break;
+      const listings = parseLibrary(await res.json());
+      if (page === 1) first = listings.slice(0, fallback);
+      if (listings.length === 0) break;
+      for (const l of listings) if (slugs.includes(l.slug)) found.set(l.slug, l);
+    }
+  } catch {
+    // Botcamp unreachable: the section shows no cards.
+  }
+  const picked = slugs.flatMap((slug) => (found.has(slug) ? [found.get(slug)!] : []));
+  return picked.length > 0 ? picked : first;
+}

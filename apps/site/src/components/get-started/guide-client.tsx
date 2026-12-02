@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { cn } from "@hummingbot/ui";
 import { OS_LABEL, PATHS, SITE_URL, type GuideOs, type GuidePath } from "@/lib/get-started";
 
@@ -10,6 +10,7 @@ type GuideState = { path: GuidePath; os: GuideOs; setPath: (p: GuidePath) => voi
 const GuideContext = createContext<GuideState>({ path: "condor", os: "mac", setPath: () => {}, setOs: () => {} });
 
 const PATH_KEY = "hb-guide-path";
+const OS_KEY = "hb-guide-os";
 
 /** Fired on window with the chosen path (detail), for the site header's sub-brand. */
 export const GUIDE_PATH_EVENT = "hb:guide-path";
@@ -25,22 +26,25 @@ function detectOs(): GuideOs {
  * Holds which path (Condor or Client) and OS the reader picked. The server
  * renders every path and OS (non-selected ones with `hidden`), so the full
  * guide is in the HTML for AI assistants and search; this only toggles.
- * ?path=client in the URL wins, then the last choice, then Condor.
+ * ?path=client in the URL wins, then the last choice, then Condor. The OS is
+ * the one the reader last picked, else detected from the browser.
  */
 export function GuideProvider({ children }: { children: React.ReactNode }) {
   const [path, setPathState] = useState<GuidePath>("condor");
-  const [os, setOs] = useState<GuideOs>("mac");
+  const [os, setOsState] = useState<GuideOs>("mac");
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       const fromUrl = new URLSearchParams(window.location.search).get("path");
       let stored: string | null = null;
+      let storedOs: string | null = null;
       try {
         stored = localStorage.getItem(PATH_KEY);
+        storedOs = localStorage.getItem(OS_KEY);
       } catch {}
       const p = fromUrl ?? stored;
       if (p === "condor" || p === "client") setPathState(p);
-      setOs(detectOs());
+      setOsState(storedOs && storedOs in OS_LABEL ? (storedOs as GuideOs) : detectOs());
     });
     return () => cancelAnimationFrame(id);
   }, []);
@@ -53,6 +57,13 @@ export function GuideProvider({ children }: { children: React.ReactNode }) {
     const url = new URL(window.location.href);
     url.searchParams.set("path", p);
     window.history.replaceState(null, "", url);
+  };
+
+  const setOs = (o: GuideOs) => {
+    setOsState(o);
+    try {
+      localStorage.setItem(OS_KEY, o);
+    } catch {}
   };
 
   // The site header shows "Hummingbot Condor" while the Condor path is open;
@@ -195,47 +206,38 @@ export function PathBadge() {
   );
 }
 
-/** OS tabs. Every OS panel is in the HTML; the tabs only toggle `hidden`. */
-export function OsTabs({ panels }: { panels: Record<GuideOs, React.ReactNode> }) {
+/**
+ * The steps for the reader's computer (detected, see GuideProvider), with a
+ * one-line switch to the others underneath. Every OS panel is in the HTML;
+ * the switch only toggles `hidden`.
+ */
+export function OsPanels({ panels }: { panels: Record<GuideOs, React.ReactNode> }) {
   const { os, setOs } = useGuide();
-  // The guide repeats these tabs per step, so ids are per instance.
-  const base = useId();
   const oses = Object.keys(OS_LABEL) as GuideOs[];
+  const others = oses.filter((o) => o !== os);
   return (
-    <div className="rounded-xl border border-border">
-      <div role="tablist" aria-label="Your computer" className="flex gap-1 border-b border-border p-1.5">
-        {oses.map((o) => (
-          <button
-            key={o}
-            type="button"
-            role="tab"
-            id={`${base}-tab-${o}`}
-            aria-controls={`${base}-panel-${o}`}
-            aria-selected={o === os}
-            tabIndex={o === os ? 0 : -1}
-            onClick={() => setOs(o)}
-            onKeyDown={(e) => onRovingKeyDown(e, oses, os, setOs, "tab")}
-            className={cn(
-              "rounded-md px-3 py-1 text-sm font-medium transition-colors",
-              o === os ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {OS_LABEL[o]}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-3">
       {oses.map((o) => (
-        <div
-          key={o}
-          id={`${base}-panel-${o}`}
-          role="tabpanel"
-          hidden={o !== os}
-          aria-labelledby={`${base}-tab-${o}`}
-          className="space-y-3 p-4"
-        >
+        <div key={o} hidden={o !== os} className="space-y-3">
           {panels[o]}
         </div>
       ))}
+      <p className="text-sm text-muted-foreground">
+        For {OS_LABEL[os]}. On{" "}
+        {others.map((o, i) => (
+          <span key={o}>
+            {i > 0 && " or "}
+            <button
+              type="button"
+              onClick={() => setOs(o)}
+              className="font-medium text-foreground underline decoration-primary underline-offset-4 hover:decoration-2"
+            >
+              {OS_LABEL[o]}
+            </button>
+          </span>
+        ))}
+        ?
+      </p>
     </div>
   );
 }
@@ -263,10 +265,10 @@ export function AskAi() {
         {copied ? "Copied" : "Copy guide for AI"}
       </button>
       <a href={`https://chatgpt.com/?q=${q}`} target="_blank" rel="noreferrer" className={linkCls}>
-        Open in ChatGPT <ExternalLink className="size-3.5" aria-hidden="true" />
+        Open in ChatGPT
       </a>
       <a href={`https://claude.ai/new?q=${q}`} target="_blank" rel="noreferrer" className={linkCls}>
-        Open in Claude <ExternalLink className="size-3.5" aria-hidden="true" />
+        Open in Claude
       </a>
     </div>
   );

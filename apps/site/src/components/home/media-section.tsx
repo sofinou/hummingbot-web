@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, Play, Youtube } from "lucide-react";
+import { Play, Youtube } from "lucide-react";
 import { urls } from "@/config/site";
 import { getLatestVideos } from "@/lib/youtube";
 import { NewsletterForm } from "./newsletter-form";
@@ -45,7 +45,6 @@ export async function MediaSection() {
               className="-my-1 inline-flex items-center gap-1.5 py-1 text-sm font-semibold hover:underline"
             >
               <Youtube className="size-4" aria-hidden="true" /> Subscribe on YouTube
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           </div>
 

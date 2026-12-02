@@ -269,3 +269,163 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * /solutions (ported from Botcamp's Solutions page)
+ * ------------------------------------------------------------------ */
+
+/* The venue strip scrolls by half its (doubled) width, then loops. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 90s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+}
+
+/* A band that stays dark in the light theme (Botcamp's "Dark Forest"):
+ * the dark theme's values from @hummingbot/tokens, scoped to the band. */
+:root[data-theme="light"] .force-dark {
+  color-scheme: dark;
+  --ink-0: #ffffff;
+  --ink-50: #fcfcfc;
+  --ink-100: #f7f7f7;
+  --ink-150: #f1f3f3;
+  --ink-200: #e9ebec;
+  --ink-300: #c9cdcf;
+  --ink-400: #aeb3b6;
+  --ink-500: #939b9f;
+  --ink-600: #757e84;
+  --ink-700: #484d51;
+  --ink-800: #323639;
+  --ink-850: #282c2f;
+  --ink-900: #1e2224;
+  --ink-950: #151819;
+  --ink-999: #060708;
+  --background: 195 9% 9%;
+  --foreground: 0 0% 97%;
+  --card: 200 9% 13%;
+  --card-foreground: 0 0% 97%;
+  --muted: 206 8% 17%;
+  --muted-foreground: 203 4% 70%;
+  --border: 206 6% 21%;
+  --primary-text: 200 5% 80%;
+  --brand-teal: #5fffd7;
+  color: hsl(var(--foreground));
+}
+
+/* ------------------------------------------------------------------
+ * /reporting (ported from hummingbot/reporting-v2's dashboard)
+ * ------------------------------------------------------------------ */
+
+/* Grid pattern overlay for the hero, teal at low opacity. */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, hsl(var(--primary) / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--primary) / 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+/* Small mono uppercase kicker above headings. */
+.eyebrow {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: hsl(var(--primary));
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.55);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 5px hsl(var(--primary) / 0);
+    opacity: 0.65;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: fadeUp 0.5s ease-out forwards;
+}
+
+.live-dot {
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    animation: none;
+  }
+  .live-dot {
+    animation: none;
+  }
+}
+
+/* recharts: no focus outline rectangle, muted axis ticks. */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+.recharts-cartesian-axis-tick text {
+  fill: hsl(var(--muted-foreground) / 0.7);
+}
+
+/* Chart palette: every chart's series colors (components/reporting/charts.tsx).
+ * Eight categorical slots, Hummingbot teal first, plus gray for "other".
+ * Each mode has its own steps, validated (dataviz validate_palette.js) for
+ * colorblind separation between neighbors and contrast on the card surface:
+ * dark against #1e2224, light against #ffffff. Keep the order: it's what
+ * passes the colorblind check. */
+:root {
+  --chart-1: #0aa89d; /* teal */
+  --chart-2: #e76624; /* orange */
+  --chart-3: #338ced; /* blue */
+  --chart-4: #d28e05; /* yellow */
+  --chart-5: #e24d8b; /* magenta */
+  --chart-6: #0aac23; /* green */
+  --chart-7: #9887ef; /* violet */
+  --chart-8: #eb6263; /* red */
+  --chart-other: #5c6266;
+}
+:root[data-theme="light"] {
+  --chart-1: #0b9e94;
+  --chart-2: #f47230;
+  --chart-3: #257de0;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  --chart-other: #b4b8bb;
+}

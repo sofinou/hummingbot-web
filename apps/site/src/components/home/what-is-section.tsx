@@ -1,170 +1,122 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { docsPages, urls } from "@/config/site";
+import { SectionHeader } from "./section-header";
 
-const kicker = "font-mono text-[11px] font-bold uppercase tracking-[0.18em]";
-
-const PRODUCTS = [
+// The parts of Hummingbot and what each is for. The hero already offers the
+// two ways to start (Client or Condor); this is how the pieces fit, for
+// readers deciding whether to build on it.
+const PARTS = [
   {
-    name: "Hummingbot",
-    mark: { dark: "hummingbot-icon-dark.png", light: "hummingbot-icon-light.png" },
-    lede: "The open source market making engine, run from the hbot CLI or the Hummingbot API.",
-    points: [
-      "Pure and cross-exchange market making, Avellaneda, grids and DEX liquidity",
-      "CEX and DEX connectors: moving a strategy to another venue is one line of config",
-      "Backtest on historical candles, paper trade, then go live on your own keys",
-    ],
-    href: urls.docs,
-    cta: "Hummingbot docs",
+    name: "Hummingbot Client",
+    body: "The engine: strategies, connectors and order management, driven by the hbot CLI. One bot per install.",
+    href: docsPages.hbotCli,
+  },
+  {
+    name: "Hummingbot API",
+    body: "Runs and manages many bots and exchange accounts from one server, over REST.",
+    href: docsPages.hummingbotApi,
+  },
+  {
+    name: "Gateway",
+    body: "DEXs and AMMs behind one standard interface, so the same strategies trade on chain.",
+    href: `${urls.docs}/gateway`,
   },
   {
     name: "Condor",
-    mark: { dark: "condor-dark.png", light: "condor-light.png" },
-    lede: "Optional, for agent builders: an open source AI harness on top of Hummingbot.",
-    points: [
-      "Agents that suggest, tune or run your strategies through the Hummingbot API",
-      "Manage your bots from Telegram or Claude",
-      "Clone reviewed agents from the Strategy Library",
-    ],
+    body: "Optional: run and tune your bots from Claude or Telegram, with AI agents on top of the API.",
     href: docsPages.condor,
-    cta: "Condor docs",
   },
 ];
 
-// One card per core persona (Hummingbot core user personas): their need in a
-// sentence and where each one starts.
-const PERSONAS: { title: string; need: string; links: { label: string; href: string }[] }[] = [
-  {
-    title: "Token issuers",
-    need: "Keep depth and spread on your own token for the cost of a server, not a retainer and a token loan. Your treasury, your keys.",
-    links: [
-      { label: "Run a market making bot", href: docsPages.clientQuickstart },
-      { label: "Market making with inventory limits", href: docsPages.pureMarketMaking },
-      { label: "Rather we run it? Botcamp Solutions", href: urls.solutions },
-    ],
-  },
-  {
-    title: "Market making firms",
-    need: "Production connectors, order management and reporting on day one, so your team works on pricing, not plumbing.",
-    links: [
-      { label: "Install the hbot CLI", href: docsPages.hbotCli },
-      { label: "Write your own controller", href: docsPages.controllers },
-      { label: "Fork a strategy", href: urls.strategyLibrary },
-    ],
-  },
-  {
-    title: "Exchanges and DeFi protocols",
-    need: "Seed books and pools at launch, and put your venue in front of every Hummingbot operator with a connector.",
-    links: [
-      { label: "Build a connector", href: docsPages.buildConnectors },
-      { label: "Bounties", href: "/bounties" },
-      { label: "Connector builds and hackathons", href: urls.solutions },
-    ],
-  },
-  {
-    title: "Points farmers",
-    need: "Delta-neutral strategies that earn maker volume, points and funding, running unattended on a small server.",
-    links: [
-      { label: "Clone a strategy", href: urls.strategyLibrary },
-      { label: "Install Hummingbot", href: docsPages.clientQuickstart },
-      { label: "Join a hackathon", href: urls.hackathons },
-    ],
-  },
-];
+// The controller class from controllers/market_making/pmm_simple.py in
+// hummingbot/hummingbot, verbatim (the file's imports and its one-line config
+// class are left out). Pricing, levels and risk come from the base class.
+const CONTROLLER = `class PMMSimpleController(MarketMakingControllerBase):
+    def __init__(self, config: PMMSimpleConfig, *args, **kwargs):
+        super().__init__(config, *args, **kwargs)
+        self.config = config
 
-const isExternal = (href: string) => /^https?:/.test(href);
+    def get_executor_config(self, level_id: str, price: Decimal, amount: Decimal):
+        trade_type = self.get_trade_type_from_level_id(level_id)
+        return PositionExecutorConfig(
+            timestamp=self.market_data_provider.time(),
+            level_id=level_id,
+            connector_name=self.config.connector_name,
+            trading_pair=self.config.trading_pair,
+            entry_price=price,
+            amount=amount,
+            triple_barrier_config=self.config.triple_barrier_config,
+            leverage=self.config.leverage,
+            side=trade_type,
+        )`;
 
-/** A brand mark in the variant for the current theme (as ThemedLogo, for /brand/marks). */
-function Mark({ dark, light }: { dark: string; light: string }) {
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- small brand PNGs, as ThemedLogo serves them */}
-      <img src={`/brand/marks/${dark}`} alt="" className="h-8 w-auto [[data-theme=light]_&]:hidden" />
-      {/* eslint-disable-next-line @next/next/no-img-element -- small brand PNGs, as ThemedLogo serves them */}
-      <img src={`/brand/marks/${light}`} alt="" className="hidden h-8 w-auto [[data-theme=light]_&]:block" />
-    </>
-  );
-}
+const CONTROLLER_SOURCE = `${urls.github}/blob/master/controllers/market_making/pmm_simple.py`;
 
 /**
- * What Hummingbot is (the engine) and what Condor is (an optional AI harness),
- * then who it's for: the four core personas, each with where to start.
+ * What Hummingbot is, as its parts (Client, API, Gateway, Condor) and a real
+ * controller, so a technical reader sees how it's built and what a strategy
+ * looks like before opening the docs.
  */
 export function WhatIsSection() {
   return (
-    <section id="what-is-hummingbot" className="w-full scroll-mt-16 border-b border-border py-20 md:py-28">
+    // A dark band in both themes (force-dark), deeper than the page in dark.
+    <section
+      id="what-is-hummingbot"
+      className="force-dark w-full scroll-mt-16 border-b border-border bg-ink-999 py-16 md:py-20"
+    >
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="max-w-2xl">
-          <p className={`${kicker} mb-4 text-muted-foreground`}>What is Hummingbot</p>
-          <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">
-            One framework, two ways to run it.
-          </h2>
-          <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            Hummingbot is the engine: strategies, connectors and order management. Condor is an optional AI harness
-            for people who want agents to work on their strategies.
-          </p>
-        </div>
+        <SectionHeader
+          eyebrow="What is Hummingbot"
+          title="One engine, built to be built on."
+          lede="Four parts on one open source codebase: one bot from the command line, many through the API, on chain with Gateway, or from Claude and Telegram."
+        />
 
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {PRODUCTS.map((p) => (
-            <article key={p.name} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-8">
-              <div className="flex items-center gap-3">
-                <Mark dark={p.mark.dark} light={p.mark.light} />
-                <h3 className="text-2xl font-bold tracking-tight">{p.name}</h3>
-              </div>
-              <p className="text-lg leading-relaxed text-muted-foreground">{p.lede}</p>
-              <ul className="flex flex-col gap-3 text-base">
-                {p.points.map((point) => (
-                  <li key={point} className="flex gap-3">
-                    <span className="text-primary" aria-hidden="true">
-                      —
-                    </span>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={p.href}
-                className="group mt-auto inline-flex items-center gap-1 text-base font-semibold underline decoration-primary underline-offset-4"
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12">
+          <ul className="flex flex-col divide-y divide-border border-y border-border">
+            {PARTS.map((part) => (
+              <li key={part.name}>
+                <Link href={part.href} className="group flex items-start justify-between gap-4 py-4">
+                  <span className="flex flex-col gap-1">
+                    <span className="text-base font-bold tracking-tight">{part.name}</span>
+                    <span className="text-sm leading-relaxed text-muted-foreground">{part.body}</span>
+                  </span>
+                  <ArrowRight
+                    className="mt-1.5 size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <figure className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
+              <span className="text-sm font-semibold">A market making controller</span>
+              <a
+                href={CONTROLLER_SOURCE}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-xs text-muted-foreground hover:text-foreground hover:underline"
               >
-                {p.cta}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                controllers/market_making/pmm_simple.py
+              </a>
+            </figcaption>
+            <pre className="overflow-x-auto px-5 py-4 font-mono text-[13px] leading-6">
+              <code>{CONTROLLER}</code>
+            </pre>
+            <p className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
+              Spreads, order levels and stop-loss come from the base class and its config. You write how each order is
+              placed.{" "}
+              <Link
+                href={docsPages.controllers}
+                className="font-medium text-foreground underline decoration-primary underline-offset-4"
+              >
+                Controllers in the docs
               </Link>
-            </article>
-          ))}
+            </p>
+          </figure>
         </div>
-
-        <div id="who-its-for" className="mt-24 max-w-2xl scroll-mt-16">
-          <p className={`${kicker} mb-4 text-muted-foreground`}>Who it&apos;s for</p>
-          <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">
-            Anyone who needs liquidity on a book, all day.
-          </h2>
-        </div>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PERSONAS.map((persona, i) => (
-            <li key={persona.title} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-6">
-              <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <h3 className="text-xl font-bold tracking-tight">{persona.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{persona.need}</p>
-              <ul className="mt-auto flex flex-col gap-2 border-t border-border pt-4 text-sm">
-                {persona.links.map((l) => (
-                  <li key={l.label}>
-                    <Link
-                      href={l.href}
-                      {...(isExternal(l.href) ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className="font-medium hover:underline hover:decoration-primary hover:underline-offset-4"
-                    >
-                      {l.label}
-                      {isExternal(l.href) && " ↗"}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
