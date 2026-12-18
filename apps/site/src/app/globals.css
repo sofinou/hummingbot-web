@@ -499,3 +499,47 @@
   background-image: radial-gradient(hsl(var(--foreground) / 0.09) 1px, transparent 1px);
   background-size: 20px 20px;
 }
+
+/* ------------------------------------------------------------------
+ * Home: sponsored / backed-by counter-scrolling logo strips
+ * ------------------------------------------------------------------ */
+@keyframes logoMarqueeLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes logoMarqueeRight {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.logo-marquee-viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+.logo-marquee {
+  animation: logoMarqueeLeft 36s linear infinite;
+  will-change: transform;
+}
+.logo-marquee-reverse {
+  animation-name: logoMarqueeRight;
+}
+.group:hover .logo-marquee,
+.group:focus-within .logo-marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-marquee-viewport {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .logo-marquee {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding-left: 1rem;
+  }
+  .logo-marquee [data-clone="true"] {
+    display: none;
+  }
+}

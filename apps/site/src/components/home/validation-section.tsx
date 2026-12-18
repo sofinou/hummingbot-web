@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { backers, exchanges } from "@hummingbot/brand";
+import { LogoMarquee } from "./logo-marquee";
 import { docsPages } from "@/config/site";
-import { ThemedLogo } from "@/components/ui/themed-logo";
 import { getHomeTelemetry } from "@/lib/home-telemetry";
 import { usd } from "@/lib/reporting/format";
 import { InstallTabs } from "./install-tabs";
@@ -117,44 +117,7 @@ export async function ValidationSection() {
           </div>
         </div>
 
-        {/* Clean monochrome hairline logo strip */}
-        <div className="mt-10 grid gap-6 border-t border-border/60 pt-8 lg:grid-cols-2 lg:gap-12">
-          <div className="flex flex-col gap-3">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              Sponsored by
-            </span>
-            <ul className="flex flex-wrap items-center gap-x-7 gap-y-3">
-              {exchanges.map((logo) => (
-                <li key={logo.name}>
-                  <ThemedLogo
-                    dark={logo.dark}
-                    light={logo.light}
-                    alt={logo.name}
-                    className="h-7 w-22 object-contain opacity-55 transition-opacity hover:opacity-100"
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              Backed by
-            </span>
-            <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
-              {backers.map((logo) => (
-                <li key={logo.name}>
-                  <ThemedLogo
-                    dark={logo.dark}
-                    light={logo.light}
-                    alt={logo.name}
-                    className="h-8 w-24 object-contain opacity-55 transition-opacity hover:opacity-100"
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <LogoMarquee sponsors={exchanges} backers={backers} />
       </div>
     </section>
   );
