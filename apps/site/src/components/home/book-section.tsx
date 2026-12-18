@@ -1,64 +1,62 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FlaskConical, KeyRound, ShieldAlert } from "lucide-react";
 import { docsPages } from "@/config/site";
 import { VenueShowcase } from "./venue-showcase";
 
 const SAFETY = [
   {
-    index: "01",
-    title: "Trade-only local keys",
-    body: "Encrypted on your machine. Hummingbot never requests withdrawal permissions.",
+    title: "Local keys",
+    note: "Encrypted locally · trade-only",
     href: docsPages.connectKeys,
-    cta: "Key setup",
+    Icon: KeyRound,
   },
   {
-    index: "02",
-    title: "Built-in kill switch",
-    body: "Hard loss threshold cancels open orders and halts execution automatically.",
+    title: "Kill switch",
+    note: "Auto-halts on max loss",
     href: docsPages.killSwitch,
-    cta: "Kill switch",
+    Icon: ShieldAlert,
   },
   {
-    index: "03",
-    title: "Paper trade first",
-    body: "Simulate against live order books before committing treasury capital.",
+    title: "Paper trade",
+    note: "Simulate on live books first",
     href: docsPages.paperTrade,
-    cta: "Paper mode",
+    Icon: FlaskConical,
   },
 ];
 
 export function BookSection() {
   return (
-    <section id="your-book" className="w-full scroll-mt-16 border-b border-border/60 bg-background py-18 md:py-22">
+    <section id="your-book" className="w-full scroll-mt-16 border-b border-border/60 bg-background py-14 md:py-18">
       <span id="safety" className="block scroll-mt-16" aria-hidden="true" />
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <VenueShowcase />
 
-        {/* Hairline 3-column security strip */}
-        <div className="mt-14 grid border-t border-border/60 pt-10 md:grid-cols-3 md:divide-x md:divide-border/60">
-          {SAFETY.map((item, idx) => (
-            <div
-              key={item.title}
+        {/* Crisp visual 3-pillar custody strip */}
+        <div className="mt-10 grid border-t border-border/60 pt-8 md:grid-cols-3 md:divide-x md:divide-border/60">
+          {SAFETY.map(({ title, note, href, Icon }, idx) => (
+            <Link
+              key={title}
+              href={href}
               className={
                 idx === 0
-                  ? "flex flex-col gap-2 pb-6 md:pb-0 md:pr-8"
+                  ? "group flex items-center gap-4 pb-5 md:pb-0 md:pr-6"
                   : idx === 1
-                    ? "flex flex-col gap-2 border-t border-border/60 py-6 md:border-t-0 md:px-8 md:py-0"
-                    : "flex flex-col gap-2 border-t border-border/60 pt-6 md:border-t-0 md:pl-8 md:pt-0"
+                    ? "group flex items-center gap-4 border-t border-border/60 py-5 md:border-t-0 md:px-6 md:py-0"
+                    : "group flex items-center gap-4 border-t border-border/60 pt-5 md:border-t-0 md:pl-6 md:pt-0"
               }
             >
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                {item.index} · Custody &amp; Risk
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary transition-colors group-hover:border-primary/50">
+                <Icon className="size-4" aria-hidden="true" />
               </span>
-              <h3 className="text-base font-bold tracking-tight text-foreground">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-              <Link
-                href={item.href}
-                className="mt-1 inline-flex w-fit items-center gap-1 font-mono text-xs font-medium text-primary hover:opacity-80"
-              >
-                {item.cta} <ArrowRight className="size-3" aria-hidden="true" />
-              </Link>
-            </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-foreground">{title}</p>
+                <p className="text-xs text-muted-foreground">{note}</p>
+              </div>
+              <ArrowRight
+                className="size-3.5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </Link>
           ))}
         </div>
       </div>

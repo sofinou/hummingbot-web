@@ -3,33 +3,17 @@ import { ArrowRight } from "lucide-react";
 import { primaryCta, urls } from "@/config/site";
 import { formatStars } from "@/lib/github";
 import { getHomeTelemetry } from "@/lib/home-telemetry";
+import { HeroEngineVisual } from "./hero-engine-visual";
 
 export async function Hero() {
   const telemetry = await getHomeTelemetry();
   const starsLabel = telemetry.github.stars ? `${formatStars(telemetry.github.stars)}+` : "21.8k+";
 
   const METRICS = [
-    {
-      value: telemetry.reported.volume,
-      label: "Reported Volume",
-      href: telemetry.reported.source,
-    },
-    {
-      value: telemetry.reported.instances,
-      label: "Bot Instances",
-      href: telemetry.reported.source,
-    },
-    {
-      value: telemetry.reported.connectors,
-      label: "Active Connectors",
-      href: urls.exchanges,
-    },
-    {
-      value: starsLabel,
-      label: "GitHub Stars",
-      href: urls.github,
-      external: true,
-    },
+    { value: telemetry.reported.volume, label: "Reported Volume", href: telemetry.reported.source },
+    { value: telemetry.reported.instances, label: "Bot Instances", href: telemetry.reported.source },
+    { value: telemetry.reported.connectors, label: "Active Connectors", href: urls.exchanges },
+    { value: starsLabel, label: "GitHub Stars", href: urls.github, external: true },
   ];
 
   return (
@@ -37,62 +21,68 @@ export async function Hero() {
       id="install"
       className="relative w-full scroll-mt-16 overflow-hidden border-b border-border/60 bg-background"
     >
-      {/* Wide atmospheric protocol teal glow + subtle technical grid */}
+      {/* Subtle atmospheric teal radial glow + grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(65% 50% at 50% 0%, hsl(var(--primary) / 0.14) 0%, transparent 72%)",
+            "radial-gradient(60% 50% at 72% 20%, hsl(var(--primary) / 0.13) 0%, transparent 72%)",
         }}
       />
-      <div className="hero-grid-subtle opacity-60" aria-hidden="true" />
+      <div className="hero-grid-subtle opacity-55" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-18 text-center md:px-6 md:pb-20 md:pt-26">
-        {/* Monochrome live protocol pill */}
-        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/40 px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground backdrop-blur-sm">
-          <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
-          <span>Apache 2.0 · Open Source Market Making</span>
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-10 md:px-6 lg:pb-14 lg:pt-16">
+        {/* Split Visual-First Hero (fits cleanly in one desktop viewport) */}
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          {/* Left: Ultra-crisp headline + 10-word line + 2 CTAs */}
+          <div className="min-w-0 lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/40 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
+              <span>Open Source · Apache 2.0 · {telemetry.exchangeCount}+ Venues</span>
+            </div>
+
+            <h1 className="mt-6 text-balance text-5xl font-bold leading-[0.96] tracking-[-0.05em] sm:text-6xl xl:text-[4.25rem]">
+              <span className="text-editorial-gradient block">Automate market making</span>
+              <span className="text-primary block">on any exchange.</span>
+            </h1>
+
+            <p className="mt-5 max-w-md text-base text-muted-foreground sm:text-lg">
+              Self-hosted bots for CEX &amp; DEX liquidity. Keep your keys.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href={primaryCta.href}
+                data-cta="hero-deploy"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_hsl(var(--primary)/0.32)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Deploy a Bot
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href={telemetry.reported.source}
+                data-cta="hero-telemetry"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border/80 bg-card/40 px-6 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                Live Telemetry
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: Visual Centerpiece — Live Depth Curve + Animated Venue Bus */}
+          <div className="min-w-0 lg:col-span-6">
+            <HeroEngineVisual />
+          </div>
         </div>
 
-        {/* Massive razor-sharp centered display headline */}
-        <h1 className="mx-auto mt-7 max-w-4xl text-balance text-5xl font-bold leading-[0.95] tracking-[-0.05em] sm:text-7xl xl:text-[5.25rem]">
-          <span className="text-editorial-gradient block">Open Source</span>
-          <span className="text-primary block">Market Making.</span>
-        </h1>
-
-        {/* Single crisp 1-line subtitle */}
-        <p className="mx-auto mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Self-hosted liquidity infrastructure across {telemetry.exchangeCount}+ CEX and DEX venues. Your keys, your
-          server, every order visible.
-        </p>
-
-        {/* Clean centered pill CTAs */}
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href={primaryCta.href}
-            data-cta="hero-deploy"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_0_32px_hsl(var(--primary)/0.35)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Deploy a Bot
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href={telemetry.reported.source}
-            data-cta="hero-telemetry"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border/80 bg-card/40 px-6 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-primary/40 hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
-            Live Telemetry
-          </Link>
-        </div>
-
-        {/* Giant Above-the-Fold Protocol Metrics Bar — 1px hairlines, zero bulky cards */}
-        <dl className="mx-auto mt-16 grid max-w-5xl grid-cols-2 border-y border-border/70 md:mt-20 md:grid-cols-4">
+        {/* Bottom of Hero Viewport: 4-column hairline metrics strip */}
+        <dl className="mt-12 grid grid-cols-2 border-y border-border/70 md:grid-cols-4">
           {METRICS.map((m, idx) => {
             const inner = (
-              <div className="group flex flex-col items-center justify-center gap-1.5 px-4 py-7 transition-colors hover:bg-card/30">
-                <dd className="font-mono text-3xl font-bold tabular-nums tracking-[-0.04em] text-foreground sm:text-4xl lg:text-[2.75rem]">
+              <div className="group flex flex-col items-center justify-center gap-1 px-4 py-5 transition-colors hover:bg-card/30">
+                <dd className="font-mono text-2xl font-bold tabular-nums tracking-[-0.04em] text-foreground sm:text-3xl">
                   {m.value}
                 </dd>
                 <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-primary">
