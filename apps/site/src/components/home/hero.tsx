@@ -1,9 +1,43 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { docsPages, primaryCta, urls } from "@/config/site";
+import { formatStars } from "@/lib/github";
+import { getHomeTelemetry } from "@/lib/home-telemetry";
 import { InstallTabs } from "./install-tabs";
 
-export function Hero() {
+export async function Hero() {
+  const telemetry = await getHomeTelemetry();
+  const starsLabel = telemetry.github.stars ? formatStars(telemetry.github.stars) : "21.8k";
+  const releaseLabel = telemetry.github.latestRelease ?? "Apache 2.0";
+
+  const HERO_STATS = [
+    {
+      value: telemetry.reported.volume,
+      label: "Reported volume",
+      sub: telemetry.reported.window,
+      href: telemetry.reported.source,
+    },
+    {
+      value: telemetry.reported.instances,
+      label: "Self-hosted instances",
+      sub: "Global deployments",
+      href: telemetry.reported.source,
+    },
+    {
+      value: `${telemetry.exchangeCount} venues`,
+      label: "Documented connectors",
+      sub: `${telemetry.reported.connectors} reporting incl. forks`,
+      href: urls.exchanges,
+    },
+    {
+      value: `${starsLabel} ★`,
+      label: "Open source on GitHub",
+      sub: `${releaseLabel} · Apache 2.0`,
+      href: urls.github,
+      external: true,
+    },
+  ];
+
   return (
     <section
       id="install"
@@ -13,31 +47,32 @@ export function Hero() {
       <div className="hero-grid-subtle" aria-hidden="true" />
       <div className="hero-ambient" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-14 md:px-6 lg:pb-24 lg:pt-20">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-14 md:px-6 lg:pb-20 lg:pt-22">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-12">
-          {/* Left column: display headline & CTAs */}
+          {/* Left column: bold editorial headline & CTAs */}
           <div className="min-w-0 lg:col-span-6">
             <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-primary/25 bg-primary/[0.07] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-foreground backdrop-blur-sm">
               <span className="live-dot size-2 rounded-full bg-primary" aria-hidden="true" />
-              <span>Open source · Apache 2.0 · 50+ CEX &amp; DEX</span>
+              <span>Open source · Apache 2.0 · {telemetry.connectorPairs} CEX &amp; DEX markets</span>
             </div>
 
-            <h1 className="text-balance text-5xl font-bold leading-[1.01] tracking-[-0.045em] text-foreground sm:text-6xl xl:text-[4.25rem]">
-              The open source framework{" "}
+            <h1 className="text-balance text-5xl font-bold leading-[0.98] tracking-[-0.048em] sm:text-6xl xl:text-[4.5rem]">
+              <span className="text-editorial-gradient">The open source framework </span>
               <span className="text-muted-foreground">for </span>
               <span className="text-primary">market makers.</span>
             </h1>
 
             <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
               Deploy automated market making bots on your own server across centralized and decentralized venues: pure
-              and cross-exchange MM, Avellaneda, grids and LP. Self-hosted, so you keep the keys and see every order.
+              and cross-exchange MM, Avellaneda, grids and CLMM LP. Self-hosted, so you keep the keys and see every
+              order.
             </p>
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href={primaryCta.href}
                 data-cta="hero-run"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_0_28px_hsl(var(--primary)/0.3)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_0_32px_hsl(var(--primary)/0.32)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Run a market making bot
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -111,6 +146,40 @@ export function Hero() {
                 },
               ]}
             />
+          </div>
+        </div>
+
+        {/* Above-the-fold hairline telemetry strip */}
+        <div className="mt-14 overflow-hidden rounded-2xl border border-border/80 bg-card/50 backdrop-blur-md lg:mt-18">
+          <div className="grid grid-cols-2 divide-y divide-border/70 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+            {HERO_STATS.map((stat) => {
+              const inner = (
+                <div className="group flex h-full flex-col justify-between gap-1.5 px-5 py-4 transition-colors hover:bg-primary/[0.04]">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                    {stat.label}
+                  </span>
+                  <span className="font-mono text-2xl font-bold tabular-nums tracking-tight text-foreground sm:text-[1.65rem]">
+                    {stat.value}
+                  </span>
+                  <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span className="truncate">{stat.sub}</span>
+                    <ArrowUpRight
+                      className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              );
+              return stat.external ? (
+                <a key={stat.label} href={stat.href} target="_blank" rel="noreferrer" className="block">
+                  {inner}
+                </a>
+              ) : (
+                <Link key={stat.label} href={stat.href} className="block">
+                  {inner}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </div>

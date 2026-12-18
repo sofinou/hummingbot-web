@@ -1,8 +1,39 @@
 import Link from "next/link";
-import { ArrowUpRight, Bot, GitBranch, Server, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, GitBranch, Globe, Server, Terminal } from "lucide-react";
 import { CopyButton } from "@hummingbot/ui";
 import { docsPages, urls } from "@/config/site";
 import { SectionHeader } from "./section-header";
+
+const FLOW_STAGES = [
+  {
+    step: "01",
+    title: "Strategy or AI Agent",
+    detail: "Python V2 Controllers · Condor (Claude / Telegram)",
+    badge: "Your logic",
+    Icon: Bot,
+  },
+  {
+    step: "02",
+    title: "Hummingbot Client / API",
+    detail: "Docker · Self-hosted · Local encrypted keys",
+    badge: "Execution engine",
+    Icon: Server,
+  },
+  {
+    step: "03",
+    title: "Gateway Middleware",
+    detail: "Unified RPC & routing for AMM & CLMM pools",
+    badge: "On-chain layer",
+    Icon: GitBranch,
+  },
+  {
+    step: "04",
+    title: "39+ CEX & DEX Venues",
+    detail: "CLOB Spot · Perpetuals · On-chain Liquidity",
+    badge: "Live markets",
+    Icon: Globe,
+  },
+];
 
 const PARTS = [
   {
@@ -121,7 +152,7 @@ export function WhatIsSection() {
   return (
     <section
       id="what-is-hummingbot"
-      className="force-dark relative w-full scroll-mt-16 overflow-hidden border-b border-border/80 bg-ink-999 py-18 md:py-24"
+      className="force-dark relative w-full scroll-mt-16 overflow-hidden border-b border-border/80 bg-ink-999 py-20 md:py-26"
     >
       <div
         aria-hidden="true"
@@ -129,19 +160,60 @@ export function WhatIsSection() {
       />
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
-          eyebrow="The Hummingbot stack"
+          eyebrow="Architecture & stack"
           title="One engine, built to be built on."
           lede="Four composable modules on one open source codebase: CLI for a single bot, REST API for fleets, Gateway for on-chain DEXs, and Condor for AI agents."
         />
 
+        {/* Real Architecture Flow Schematic */}
+        <div className="dot-matrix relative mt-12 overflow-hidden rounded-2xl border border-ink-800 bg-ink-950/90 p-5 md:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+              Self-hosted execution pipeline
+            </span>
+            <span className="font-mono text-[11px] text-ink-400">
+              API keys never leave your server · Direct exchange connections
+            </span>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+            {FLOW_STAGES.map(({ step, title, detail, badge, Icon }, idx) => (
+              <div key={step} className="relative flex items-stretch">
+                <div className="flex flex-1 flex-col justify-between gap-3 rounded-xl border border-ink-800 bg-ink-999/95 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex size-8 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="rounded-full border border-ink-800 bg-ink-950 px-2 py-0.5 font-mono text-[10px] text-ink-400">
+                      {step} · {badge}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold tracking-tight text-ink-0">{title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-400">{detail}</p>
+                  </div>
+                </div>
+                {idx < FLOW_STAGES.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden items-center justify-center pl-2 text-primary/70 lg:flex"
+                  >
+                    <ArrowRight className="size-4" />
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Asymmetric Bento Grid: 2x2 Stack Modules + Python Controller Editor */}
-        <div className="mt-12 grid gap-5 lg:grid-cols-12 lg:items-stretch">
+        <div className="mt-6 grid gap-5 lg:grid-cols-12 lg:items-stretch">
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
             {PARTS.map(({ index, name, tag, body, href, Icon }) => (
               <Link
                 key={name}
                 href={href}
-                className="bento-card group flex flex-col justify-between rounded-2xl p-6"
+                className="bento-card bento-sheen group flex flex-col justify-between rounded-2xl p-6"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

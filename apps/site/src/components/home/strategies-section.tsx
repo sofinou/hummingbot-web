@@ -18,7 +18,7 @@ export async function StrategiesSection() {
   const strategies = await getStrategiesBySlug(PICKS.map((p) => p.slug));
 
   return (
-    <section id="strategies" className="w-full scroll-mt-16 border-b border-border/70 py-18 md:py-24">
+    <section id="strategies" className="w-full scroll-mt-16 border-b border-border/70 py-20 md:py-26">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
           eyebrow="Strategy Library · on Botcamp"
@@ -49,7 +49,7 @@ export async function StrategiesSection() {
                     target="_blank"
                     rel="noreferrer"
                     data-cta={`strategy-${s.slug.slice(0, 32)}`}
-                    className="bento-card group flex h-full flex-col rounded-2xl p-6 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="bento-card bento-sheen group flex h-full flex-col rounded-2xl p-6 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">

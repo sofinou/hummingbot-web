@@ -43,7 +43,7 @@ const SAFETY = [
 
 export function BookSection() {
   return (
-    <section id="your-book" className="w-full scroll-mt-16 border-b border-border/70 py-18 md:py-24">
+    <section id="your-book" className="w-full scroll-mt-16 border-b border-border/70 py-20 md:py-26">
       <span id="safety" className="block scroll-mt-16" aria-hidden="true" />
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
@@ -69,7 +69,7 @@ export function BookSection() {
           </div>
 
           <div className="flex flex-col gap-5 lg:col-span-5">
-            <div className="bento-card rounded-2xl p-6">
+            <div className="bento-card bento-sheen rounded-2xl p-6">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
                   What you configure
@@ -86,7 +86,7 @@ export function BookSection() {
               </dl>
             </div>
 
-            <div className="bento-card flex-1 rounded-2xl p-6">
+            <div className="bento-card bento-sheen flex-1 rounded-2xl p-6">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
                   What you watch
@@ -116,7 +116,7 @@ export function BookSection() {
         {/* 3-column security bento strip */}
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {SAFETY.map(({ title, body, href, cta, Icon }) => (
-            <div key={title} className="bento-card flex flex-col gap-3.5 rounded-2xl p-6">
+            <div key={title} className="bento-card bento-sheen flex flex-col gap-3.5 rounded-2xl p-6">
               <div className="flex items-center gap-3">
                 <span className="inline-flex size-9 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
                   <Icon className="size-4" aria-hidden="true" />

@@ -1,7 +1,42 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, GraduationCap, Wrench } from "lucide-react";
-import { urls } from "@/config/site";
+import { docsPages, urls } from "@/config/site";
 import { SectionHeader } from "./section-header";
+
+const ECOSYSTEM_PATH = [
+  {
+    step: "01",
+    name: "Framework",
+    tier: "Free · Apache 2.0",
+    detail: "Self-hosted Client, API & Gateway",
+    href: docsPages.installation,
+    external: false,
+  },
+  {
+    step: "02",
+    name: "Strategy Library",
+    tier: "Free & Members",
+    detail: "Validated V2 controllers ready to deploy",
+    href: urls.strategyLibrary,
+    external: true,
+  },
+  {
+    step: "03",
+    name: "Botcamp",
+    tier: "Live Cohorts",
+    detail: "Courses, certification & hackathons",
+    href: urls.education,
+    external: true,
+  },
+  {
+    step: "04",
+    name: "Solutions",
+    tier: "Managed & Custom",
+    detail: "Liquidity ops & exchange connectors",
+    href: urls.solutions,
+    external: false,
+  },
+];
 
 const OFFERS = [
   {
@@ -37,22 +72,54 @@ export function BotcampSection() {
   return (
     <section
       id="botcamp"
-      className="w-full scroll-mt-16 border-b border-border/70 bg-ink-950/50 py-18 md:py-24"
+      className="w-full scroll-mt-16 border-b border-border/70 bg-ink-950/50 py-20 md:py-26"
     >
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
-          eyebrow="Botcamp"
-          title="Learn it, or hand it off."
-          lede="Botcamp is where market makers master Hummingbot — and the team that runs it for projects that would rather not."
+          eyebrow="Ecosystem & Botcamp"
+          title="Start open source. Scale as far as you need."
+          lede="From free self-hosted tooling to validated strategies, live cohorts, and managed liquidity operations."
         />
 
+        {/* Clear 4-step Ecosystem Path */}
+        <div className="mt-12 overflow-hidden rounded-2xl border border-border/80 bg-card/50">
+          <div className="grid grid-cols-1 divide-y divide-border/70 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+            {ECOSYSTEM_PATH.map((stage) => {
+              const content = (
+                <div className="group flex h-full flex-col justify-between gap-2 px-5 py-4 transition-colors hover:bg-primary/[0.04]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
+                      {stage.step} · {stage.tier}
+                    </span>
+                    <ArrowUpRight
+                      className="size-3.5 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="text-base font-bold tracking-tight text-foreground">{stage.name}</p>
+                  <p className="text-xs text-muted-foreground">{stage.detail}</p>
+                </div>
+              );
+              return stage.external ? (
+                <a key={stage.name} href={stage.href} target="_blank" rel="noreferrer" className="block">
+                  {content}
+                </a>
+              ) : (
+                <Link key={stage.name} href={stage.href} className="block">
+                  {content}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Two elevated dark feature cards */}
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
           {OFFERS.map(({ id, label, title, body, cta, href, primary, Icon }) => (
             <article
               key={id}
               id={id}
-              className="bento-card relative flex scroll-mt-24 flex-col gap-4 overflow-hidden rounded-2xl p-8"
+              className="bento-card bento-sheen relative flex scroll-mt-24 flex-col gap-4 overflow-hidden rounded-2xl p-8"
             >
               {primary && (
                 <div
@@ -88,7 +155,7 @@ export function BotcampSection() {
         </div>
 
         {/* 2027 Community Roadmap Timeline */}
-        <div className="bento-card mt-6 overflow-hidden rounded-2xl">
+        <div className="bento-card bento-sheen mt-6 overflow-hidden rounded-2xl">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-background/40 px-6 py-3.5">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
               <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
