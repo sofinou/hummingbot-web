@@ -1,168 +1,134 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Bot, Server, Terminal } from "lucide-react";
 import { CopyButton, cn } from "@hummingbot/ui";
-import { Code2, Smartphone } from "lucide-react";
 
-const ICONS = { phone: Smartphone, code: Code2 } as const;
+const ICONS = {
+  cli: Terminal,
+  agent: Bot,
+  api: Server,
+} as const;
 
 export type InstallTab = {
   id: string;
   label: string;
-  /** Base command (latest channel). The Dev toggle appends ` -s -- --dev`.
-   *  Several commands go one per line; each gets its own prompt. */
+  badge: string;
   command: string;
-  /** Dimmed comment line shown above the command. */
   comment?: string;
-  /** Show the Latest/Dev channel toggle (Hummingbot only — Condor always tracks main). */
-  channels?: boolean;
-  /** Heading for the description section inside the install card. */
-  title?: string;
-  /** One- to two-sentence product description, shown inside the install card. */
-  description?: string;
-  /** Icon shown next to the description. */
-  icon?: keyof typeof ICONS;
-  /** Small line above the title (defaults to the tab label). */
-  kicker?: string;
-  /** One line under the description, e.g. the Docker alternative. */
-  footnote?: string;
-  /** A guide for this path. */
-  guide?: { label: string; href: string };
+  icon: keyof typeof ICONS;
+  title: string;
+  description: string;
+  guide: { label: string; href: string };
 };
 
 export function InstallTabs({ tabs }: { tabs: InstallTab[] }) {
-  const [active, setActive] = useState(tabs[0]?.id);
-  const [dev, setDev] = useState(false);
-  const current = tabs.find((t) => t.id === active) ?? tabs[0];
-  if (!current) return null;
+  const [activeId, setActiveId] = useState(tabs[0]?.id ?? "");
+  const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
+  if (!active) return null;
 
-  const showChannel = current.channels ?? false;
-  const command =
-    showChannel && dev ? `${current.command} -s -- --dev` : current.command;
-  const Icon = current.icon ? ICONS[current.icon] : null;
+  const Icon = ICONS[active.icon];
+  const lines = active.command.split("\n");
 
   return (
-    <div className="w-full max-w-3xl overflow-hidden rounded-xl border border-ink-800 bg-ink-950 text-left shadow-2xl shadow-black/40">
-      {/* chrome row: traffic lights · product tabs · OS · channel */}
-      <div className="flex items-center gap-3 border-b border-ink-800/70 px-4 py-3">
-        <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-          <span className="size-3 rounded-full bg-[#ff5f57]" />
-          <span className="size-3 rounded-full bg-[#febc2e]" />
-          <span className="size-3 rounded-full bg-[#28c840]" />
-        </div>
-
-        <div role="tablist" aria-label="Install command" className="flex gap-1">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={t.id === active}
-              aria-controls={`panel-${t.id}`}
-              onClick={() => setActive(t.id)}
-              className={cn(
-                "rounded-md px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                t.id === active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-ink-500 hover:text-ink-300",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="ml-auto flex items-center gap-3">
-          <span className="hidden select-none font-mono text-xs text-ink-500 md:inline">
-            macOS · Linux
-          </span>
-          {showChannel && (
-            <button
-              type="button"
-              onClick={() => setDev((v) => !v)}
-              aria-pressed={dev}
-              aria-label={`Channel: ${dev ? "Dev" : "Latest"}`}
-              className={cn(
-                "rounded-md border px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                dev
-                  ? "border-primary/60 bg-primary/10 text-primary"
-                  : "border-ink-800 text-ink-500 hover:text-ink-300",
-              )}
-            >
-              {dev ? "Dev" : "Latest"}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* body: comment · prompt · command · copy */}
+    <div className="force-dark relative overflow-hidden rounded-2xl border border-ink-800 bg-ink-999/95 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-ink-0/[0.06]">
+      {/* Subtle top teal specular hairline */}
       <div
-        role="tabpanel"
-        id={`panel-${current.id}`}
-        aria-labelledby={`tab-${current.id}`}
-        className="px-4 py-4 font-mono text-sm"
-      >
-        {current.comment && (
-          <p className="mb-2 select-none text-ink-500">{current.comment}</p>
-        )}
-        <div className="flex items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            {command.split("\n").map((line) => (
-              <div key={line} className="flex items-center gap-3">
-                <span className="select-none text-ink-500" aria-hidden="true">
-                  $
-                </span>
-                <code
-                  className="flex-1 overflow-x-auto whitespace-nowrap text-foreground"
-                  translate="no"
-                >
-                  {line}
-                </code>
-              </div>
-            ))}
-          </div>
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+      />
+
+      {/* Top segmented workspace bar (no macOS dots) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-800/90 bg-ink-950/90 px-4 py-3">
+        <div
+          role="tablist"
+          aria-label="Deployment method"
+          className="inline-flex items-center gap-1 rounded-lg border border-ink-800 bg-ink-999 p-0.5"
+        >
+          {tabs.map((tab) => {
+            const TabIcon = ICONS[tab.icon];
+            const selected = tab.id === active.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveId(tab.id)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  selected
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-ink-400 hover:text-ink-100",
+                )}
+              >
+                <TabIcon className="size-3.5" aria-hidden="true" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="hidden rounded-md border border-ink-800 bg-ink-900/70 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 sm:inline">
+            {active.badge}
+          </span>
           <CopyButton
-            value={command}
+            value={active.command}
             label="Copy command"
-            className="-mr-1 -mt-1 shrink-0"
+            className="h-7 rounded-md border border-ink-800 bg-ink-900/80 px-2.5 text-xs text-ink-300 hover:border-primary/40 hover:text-ink-0"
           />
         </div>
       </div>
-      {(current.title || current.description) && (
-        <div className="flex items-start gap-4 border-t border-ink-800/70 px-4 py-5 sm:px-6">
-          {Icon && (
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-              <Icon className="size-5" aria-hidden="true" />
+
+      {/* Syntax-highlighted command area */}
+      <div className="overflow-x-auto bg-ink-999 px-5 py-5 font-mono text-[13px] leading-relaxed">
+        {active.comment && (
+          <p className="mb-2.5 select-none text-xs text-ink-600">{active.comment}</p>
+        )}
+        <div className="flex flex-col gap-1">
+          {lines.map((line, i) => (
+            <div key={i} className="flex items-start gap-2.5 whitespace-pre">
+              <span className="select-none font-bold text-primary" aria-hidden="true">
+                $
+              </span>
+              <code className="text-ink-100">{line}</code>
             </div>
-          )}
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-primary">
-              {current.kicker ?? current.label}
-            </p>
-            {current.title && (
-              <h3 className="mt-1 text-lg font-semibold text-foreground">
-                {current.title}
-              </h3>
-            )}
-            {current.description && (
-              <p className="mt-2 text-sm leading-relaxed text-ink-400 sm:text-base">
-                {current.description}
-              </p>
-            )}
-            {current.footnote && (
-              <p className="mt-3 font-mono text-xs leading-relaxed text-ink-500">{current.footnote}</p>
-            )}
-            {current.guide && (
-              <a
-                href={current.guide.href}
-                className="mt-3 inline-block text-sm font-medium text-foreground underline decoration-primary underline-offset-4"
+          ))}
+        </div>
+      </div>
+
+      {/* Capability summary card inside panel */}
+      <div className="border-t border-ink-800/80 bg-ink-950/75 px-5 py-4">
+        <div className="flex items-start gap-3.5">
+          <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+            <Icon className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold tracking-tight text-ink-100">{active.title}</p>
+              <Link
+                href={active.guide.href}
+                className="inline-flex items-center gap-1 font-mono text-xs font-medium text-primary transition-opacity hover:opacity-80"
               >
-                {current.guide.label}
-              </a>
-            )}
+                {active.guide.label}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-ink-400">{active.description}</p>
           </div>
         </div>
-      )}
+      </div>
+
+      {/* Live status bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink-800/80 bg-ink-999 px-5 py-2.5 font-mono text-[11px] text-ink-500">
+        <span className="inline-flex items-center gap-2 text-ink-300">
+          <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
+          Apache 2.0 · Self-hosted · Your keys
+        </span>
+        <span>macOS · Linux · Docker</span>
+      </div>
     </div>
   );
 }

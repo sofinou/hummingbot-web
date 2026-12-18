@@ -4,23 +4,19 @@ import { docsPages } from "@/config/site";
 import { OrderBookPreview } from "./order-book-preview";
 import { SectionHeader } from "./section-header";
 
-// What you set on a pure market making bot, from the strategy's configs
-// (docs: strategies/v1-strategies/pure-market-making).
 const SETTINGS = [
-  { name: "bid_spread / ask_spread", what: "How far from the mid price each side quotes." },
-  { name: "order_levels / order_amount", what: "How many orders, and how much depth, on each side." },
-  { name: "inventory_target_base_pct", what: "The split between your token and the quote asset the bot steers back to." },
-  { name: "price_floor / price_ceiling", what: "Only buy below one price, only sell above another." },
+  { name: "bid_spread / ask_spread", what: "Distance from mid price on each side." },
+  { name: "order_levels / order_amount", what: "Number of levels and depth per order." },
+  { name: "inventory_target_base_pct", what: "Target base/quote inventory ratio." },
+  { name: "price_floor / price_ceiling", what: "Hard price bounds for quoting." },
 ];
 
-// What you watch while it runs (docs: client/status, client/history).
 const WATCH = [
-  { cmd: "status", what: "balances and active orders on the book" },
-  { cmd: "order_book --live", what: "live book as traders see it, with your quotes" },
-  { cmd: "history", what: "trades, inventory and P&L since start" },
+  { cmd: "status", what: "Balances & active orders on the book" },
+  { cmd: "order_book --live", what: "Live book with your bot quotes" },
+  { cmd: "history", what: "Fills, inventory & realized P&L" },
 ];
 
-// What keeps funds safe, each point backed by a page in the docs.
 const SAFETY = [
   {
     title: "Your keys, trade-only",
@@ -45,65 +41,71 @@ const SAFETY = [
   },
 ];
 
-/**
- * Market making on your own book: interactive order book preview, what you set,
- * what you watch, and what keeps funds safe while it runs.
- */
 export function BookSection() {
   return (
-    <section id="your-book" className="w-full scroll-mt-16 border-b border-border py-16 md:py-20">
-      {/* The old #safety anchor lands here too. */}
+    <section id="your-book" className="w-full scroll-mt-16 border-b border-border/70 py-18 md:py-24">
       <span id="safety" className="block scroll-mt-16" aria-hidden="true" />
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
           eyebrow="Pure market making"
-          title="Keep your token's book tight, all day."
-          lede="The bot quotes both sides around the mid price from your own treasury and refreshes orders as the market moves. It runs on your server, on your keys, and costs a server — not a retainer or a token loan."
+          title="Keep your token's book tight, 24/7."
+          lede="Quote both sides around mid price from your own treasury and refresh as the market moves. Runs on your server, on your keys — no retainer or token loan."
           action={
             <Link
               href={docsPages.pureMarketMaking}
               data-cta="book-guide"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border px-5 text-base font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border/90 bg-card/70 px-4 text-sm font-medium text-foreground transition-all hover:border-primary/40 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Read the market making guide <ArrowRight className="size-4" aria-hidden="true" />
+              Pure market making guide
+              <ArrowRight className="size-3.5 text-primary" aria-hidden="true" />
             </Link>
           }
         />
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Interactive order book visual */}
-          <div className="lg:col-span-6">
+        {/* Bento workspace: live interactive order book + config/telemetry cards */}
+        <div className="mt-12 grid gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-7">
             <OrderBookPreview />
           </div>
 
-          {/* What you set + What you watch */}
-          <div className="flex flex-col gap-6 lg:col-span-6">
-            <div className="rounded-2xl border border-border bg-card p-6 md:p-7">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                What you set
-              </h3>
-              <dl className="mt-4 divide-y divide-border">
+          <div className="flex flex-col gap-5 lg:col-span-5">
+            <div className="bento-card rounded-2xl p-6">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+                  What you configure
+                </h3>
+                <span className="font-mono text-[11px] text-muted-foreground">conf_pmm.yml</span>
+              </div>
+              <dl className="mt-4 divide-y divide-border/70">
                 {SETTINGS.map((s) => (
-                  <div key={s.name} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                    <dt className="font-mono text-sm font-semibold text-foreground">{s.name}</dt>
-                    <dd className="text-sm text-muted-foreground">{s.what}</dd>
+                  <div key={s.name} className="py-3 first:pt-0 last:pb-0">
+                    <dt className="font-mono text-xs font-semibold text-foreground">{s.name}</dt>
+                    <dd className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{s.what}</dd>
                   </div>
                 ))}
               </dl>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-6 md:p-7">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                What you watch
-              </h3>
-              <dl className="mt-4 divide-y divide-border">
+            <div className="bento-card flex-1 rounded-2xl p-6">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+                  What you watch
+                </h3>
+                <span className="font-mono text-[11px] text-muted-foreground">hbot CLI</span>
+              </div>
+              <dl className="mt-4 flex flex-col gap-2.5">
                 {WATCH.map((w) => (
-                  <div key={w.cmd} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                    <dt className="shrink-0 font-mono text-sm font-semibold text-foreground">
-                      <span className="mr-2 select-none text-muted-foreground" aria-hidden="true">$</span>
+                  <div
+                    key={w.cmd}
+                    className="flex flex-col justify-between gap-1 rounded-xl border border-border/70 bg-background/60 px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3"
+                  >
+                    <dt className="shrink-0 font-mono text-xs font-semibold text-foreground">
+                      <span className="mr-1.5 select-none text-primary" aria-hidden="true">
+                        $
+                      </span>
                       {w.cmd}
                     </dt>
-                    <dd className="text-sm text-muted-foreground sm:text-right">{w.what}</dd>
+                    <dd className="text-xs text-muted-foreground sm:text-right">{w.what}</dd>
                   </div>
                 ))}
               </dl>
@@ -111,22 +113,23 @@ export function BookSection() {
           </div>
         </div>
 
-        {/* Safety strip — single divided container, no nested boxes */}
-        <div className="mt-6 grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-3 md:divide-x md:divide-border">
+        {/* 3-column security bento strip */}
+        <div className="mt-5 grid gap-5 md:grid-cols-3">
           {SAFETY.map(({ title, body, href, cta, Icon }) => (
-            <div key={title} className="flex flex-col gap-3 border-b border-border p-6 last:border-b-0 md:border-b-0 md:p-7">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary/15 text-foreground">
+            <div key={title} className="bento-card flex flex-col gap-3.5 rounded-2xl p-6">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex size-9 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
-                <h3 className="text-base font-bold tracking-tight">{title}</h3>
+                <h3 className="text-base font-bold tracking-tight text-foreground">{title}</h3>
               </div>
               <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
               <Link
                 href={href}
-                className="w-fit text-sm font-medium text-foreground underline decoration-primary underline-offset-4 hover:opacity-80"
+                className="inline-flex w-fit items-center gap-1.5 font-mono text-xs font-medium text-primary transition-opacity hover:opacity-80"
               >
                 {cta}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
           ))}

@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, GraduationCap, Wrench } from "lucide-react";
 import { urls } from "@/config/site";
 import { SectionHeader } from "./section-header";
 
-// Botcamp's two offers next to each other: learn to run it, or have it run
-// for you. One teal button per section: learning is the primary one, Solutions is outlined.
 const OFFERS = [
   {
     id: "education",
@@ -14,92 +12,115 @@ const OFFERS = [
     cta: "Explore Botcamp",
     href: urls.education,
     primary: true,
+    Icon: GraduationCap,
   },
   {
     id: "run-for-you",
     label: "Hand it off",
     title: "Have it run for you",
-    body: "Botcamp's team runs market making for token projects and exchanges, builds connectors and hosts hackathons.",
+    body: "Botcamp's team runs market making for token projects and exchanges, builds custom connectors and hosts ecosystem hackathons.",
     cta: "See Botcamp Solutions",
     href: urls.solutions,
     primary: false,
+    Icon: Wrench,
   },
 ];
 
-// Two seasons a year: cohort, then hackathon, then competition (2027 plan).
 const CALENDAR = [
-  { month: "Feb 2027", event: "Cohort 14", note: "3-week live market making cohort", href: urls.education },
-  { month: "Mar 2027", event: "Hackathon", note: "Build and ship strategies live", href: urls.hackathons },
-  { month: "Apr 2027", event: "Competition", note: "Live trading cup across venues", href: urls.hackathons },
-  { month: "Aug 2027", event: "Cohort 15", note: "Second season kickoff", href: urls.education },
+  { month: "Feb 2027", event: "Cohort 14", note: "3-week live market making cohort", href: urls.education, step: "01" },
+  { month: "Mar 2027", event: "Hackathon", note: "Build and ship strategies live", href: urls.hackathons, step: "02" },
+  { month: "Apr 2027", event: "Competition", note: "Live trading cup across venues", href: urls.hackathons, step: "03" },
+  { month: "Aug 2027", event: "Cohort 15", note: "Second season kickoff", href: urls.education, step: "04" },
 ];
 
-/** Botcamp on the home: education and Solutions, plus the yearly community rhythm. */
 export function BotcampSection() {
   return (
-    <section id="botcamp" className="w-full scroll-mt-16 border-b border-border bg-card py-16 md:py-20">
+    <section
+      id="botcamp"
+      className="w-full scroll-mt-16 border-b border-border/70 bg-ink-950/50 py-18 md:py-24"
+    >
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
           eyebrow="Botcamp"
           title="Learn it, or hand it off."
-          lede="Botcamp is where people learn Hummingbot, and the team that runs it for projects that would rather not."
+          lede="Botcamp is where market makers master Hummingbot — and the team that runs it for projects that would rather not."
         />
 
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {OFFERS.map((o) => (
+        {/* Two elevated dark feature cards */}
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {OFFERS.map(({ id, label, title, body, cta, href, primary, Icon }) => (
             <article
-              key={o.id}
-              id={o.id}
-              className="flex scroll-mt-24 flex-col gap-4 rounded-2xl border border-border bg-background p-8"
+              key={id}
+              id={id}
+              className="bento-card relative flex scroll-mt-24 flex-col gap-4 overflow-hidden rounded-2xl p-8"
             >
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                {o.label}
-              </p>
-              <h3 className="text-2xl font-bold tracking-tight">{o.title}</h3>
-              <p className="flex-1 text-pretty text-base leading-relaxed text-muted-foreground">{o.body}</p>
+              {primary && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-primary/10 blur-3xl"
+                />
+              )}
+              <div className="relative flex items-center justify-between gap-2">
+                <span className="inline-flex size-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                  {label}
+                </span>
+              </div>
+              <h3 className="relative mt-2 text-2xl font-bold tracking-tight text-foreground">{title}</h3>
+              <p className="relative flex-1 text-pretty text-base leading-relaxed text-muted-foreground">{body}</p>
               <Link
-                href={o.href}
-                {...(/^https?:/.test(o.href) ? { target: "_blank", rel: "noreferrer" } : {})}
-                data-cta={o.id}
+                href={href}
+                {...(/^https?:/.test(href) ? { target: "_blank", rel: "noreferrer" } : {})}
+                data-cta={id}
                 className={
-                  o.primary
-                    ? "inline-flex h-12 w-fit items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    : "inline-flex h-12 w-fit items-center justify-center gap-2 rounded-md border border-border px-6 text-base font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  primary
+                    ? "relative mt-2 inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.25)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    : "relative mt-2 inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full border border-border/90 bg-background/70 px-6 text-sm font-medium text-foreground transition-all hover:border-primary/40 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 }
               >
-                {o.cta} <ArrowRight className="size-4" aria-hidden="true" />
+                {cta}
+                <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </article>
           ))}
         </div>
 
-        {/* Yearly community calendar strip — one clean row, each fact once */}
-        <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-background">
-          <div className="flex items-center justify-between border-b border-border px-6 py-3">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+        {/* 2027 Community Roadmap Timeline */}
+        <div className="bento-card mt-6 overflow-hidden rounded-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-background/40 px-6 py-3.5">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+              <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
               2027 Community Calendar
             </span>
-            <span className="hidden text-xs text-muted-foreground sm:inline">
-              Two seasons a year: cohort → hackathon → competition
+            <span className="font-mono text-[11px] text-muted-foreground">
+              Two seasons a year: Cohort → Hackathon → Competition
             </span>
           </div>
-          <div className="grid grid-cols-2 divide-y divide-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-border/70 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
             {CALENDAR.map((item) => (
               <a
                 key={item.event}
                 href={item.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex flex-col gap-1 px-6 py-4 transition-colors hover:bg-muted/50"
+                className="group flex flex-col gap-2 px-6 py-5 transition-colors hover:bg-primary/[0.04]"
               >
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  {item.month}
-                </span>
-                <span className="inline-flex items-center gap-1 text-base font-bold tracking-tight text-foreground">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full border border-border/80 bg-background/70 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                    {item.month}
+                  </span>
+                  <span className="font-mono text-[11px] text-muted-foreground/60">{item.step}</span>
+                </div>
+                <span className="mt-1 inline-flex items-center gap-1.5 text-base font-bold tracking-tight text-foreground">
                   {item.event}
-                  <ArrowUpRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="size-3.5 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
                 </span>
-                <span className="text-xs text-muted-foreground">{item.note}</span>
+                <span className="text-xs leading-relaxed text-muted-foreground">{item.note}</span>
               </a>
             ))}
           </div>

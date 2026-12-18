@@ -429,3 +429,47 @@
   --chart-8: #ec4647;
   --chart-other: #b4b8bb;
 }
+
+/* ------------------------------------------------------------------
+ * Modern dark-first surface & ambient utilities (strictly hbui tokens)
+ * ------------------------------------------------------------------ */
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 72% 18%, hsl(var(--primary) / 0.14) 0%, transparent 70%),
+    radial-gradient(45% 40% at 15% 10%, hsl(var(--primary) / 0.08) 0%, transparent 65%);
+}
+:root[data-theme="light"] .hero-ambient {
+  background:
+    radial-gradient(60% 50% at 72% 18%, hsl(var(--primary) / 0.12) 0%, transparent 70%),
+    radial-gradient(45% 40% at 15% 10%, hsl(var(--primary) / 0.06) 0%, transparent 65%);
+}
+
+.hero-grid-subtle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, hsl(var(--foreground) / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black 20%, transparent 80%);
+}
+
+.bento-card {
+  position: relative;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.72);
+  box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.04);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.bento-card:hover {
+  border-color: hsl(var(--primary) / 0.42);
+}
+:root[data-theme="light"] .bento-card {
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}

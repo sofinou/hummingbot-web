@@ -1,38 +1,44 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bot, GitBranch, Server, Terminal } from "lucide-react";
+import { CopyButton } from "@hummingbot/ui";
 import { docsPages, urls } from "@/config/site";
 import { SectionHeader } from "./section-header";
 
-// The parts of Hummingbot and what each is for.
 const PARTS = [
   {
     index: "01",
     name: "Hummingbot Client",
-    body: "The engine: strategies, connectors and order management, driven by the hbot CLI. One bot per install.",
+    tag: "Engine & CLI",
+    body: "Core strategies, connectors and order management driven by the hbot CLI. One self-hosted bot per install.",
     href: docsPages.hbotCli,
+    Icon: Terminal,
   },
   {
     index: "02",
     name: "Hummingbot API",
-    body: "Runs and manages many bots and exchange accounts from one server, over REST.",
+    tag: "Multi-bot REST",
+    body: "Orchestrate fleets of bots, strategies and exchange accounts from one programmatic backend.",
     href: docsPages.hummingbotApi,
+    Icon: Server,
   },
   {
     index: "03",
     name: "Gateway",
-    body: "DEXs and AMMs behind one standard interface, so the same strategies trade on chain.",
+    tag: "On-chain DEX",
+    body: "Standardizes DEXs, AMMs and perp protocols behind one interface so the same strategies trade on chain.",
     href: `${urls.docs}/gateway`,
+    Icon: GitBranch,
   },
   {
     index: "04",
     name: "Condor",
-    body: "Optional: run and tune your bots from Claude or Telegram, with AI agents on top of the API.",
+    tag: "AI Agent Harness",
+    body: "Optional layer on top of the API: start, monitor and tune bots from Claude or Telegram.",
     href: docsPages.condor,
+    Icon: Bot,
   },
 ];
 
-// The controller class from controllers/market_making/pmm_simple.py in
-// hummingbot/hummingbot, verbatim.
 const CONTROLLER_LINES = [
   "class PMMSimpleController(MarketMakingControllerBase):",
   "    def __init__(self, config: PMMSimpleConfig, *args, **kwargs):",
@@ -54,94 +60,164 @@ const CONTROLLER_LINES = [
   "        )",
 ];
 
+const CONTROLLER_CODE = CONTROLLER_LINES.join("\n");
 const CONTROLLER_SOURCE = `${urls.github}/blob/master/controllers/market_making/pmm_simple.py`;
 
-/**
- * What Hummingbot is, as its parts (Client, API, Gateway, Condor) and a real
- * controller, so a technical reader sees how it's built and what a strategy
- * looks like before opening the docs.
- */
+function renderHighlightedLine(line: string) {
+  if (!line) return " ";
+  if (line.startsWith("class ")) {
+    const rest = line.slice(6);
+    const paren = rest.indexOf("(");
+    const cls = paren >= 0 ? rest.slice(0, paren) : rest;
+    const base = paren >= 0 ? rest.slice(paren) : "";
+    return (
+      <>
+        <span className="text-primary">class</span>{" "}
+        <span className="font-semibold text-ink-0">{cls}</span>
+        <span className="text-ink-400">{base}</span>
+      </>
+    );
+  }
+  const trimmed = line.trimStart();
+  const indent = line.slice(0, line.length - trimmed.length);
+  if (trimmed.startsWith("def ")) {
+    const rest = trimmed.slice(4);
+    const paren = rest.indexOf("(");
+    const fn = paren >= 0 ? rest.slice(0, paren) : rest;
+    const sig = paren >= 0 ? rest.slice(paren) : "";
+    return (
+      <>
+        {indent}
+        <span className="text-primary">def</span>{" "}
+        <span className="text-brand-cyan">{fn}</span>
+        <span className="text-ink-300">{sig}</span>
+      </>
+    );
+  }
+  if (trimmed.startsWith("return ")) {
+    return (
+      <>
+        {indent}
+        <span className="text-primary">return</span>{" "}
+        <span className="font-semibold text-ink-0">{trimmed.slice(7)}</span>
+      </>
+    );
+  }
+  if (trimmed.includes("=") && !trimmed.startsWith("super(")) {
+    const eq = trimmed.indexOf("=");
+    return (
+      <>
+        {indent}
+        <span className="text-ink-300">{trimmed.slice(0, eq)}</span>
+        <span className="text-primary">=</span>
+        <span className="text-ink-100">{trimmed.slice(eq + 1)}</span>
+      </>
+    );
+  }
+  return <span className="text-ink-200">{line}</span>;
+}
+
 export function WhatIsSection() {
   return (
     <section
       id="what-is-hummingbot"
-      className="force-dark w-full scroll-mt-16 border-b border-border bg-ink-999 py-16 md:py-20"
+      className="force-dark relative w-full scroll-mt-16 overflow-hidden border-b border-border/80 bg-ink-999 py-18 md:py-24"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent"
+      />
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
-          eyebrow="What is Hummingbot"
+          eyebrow="The Hummingbot stack"
           title="One engine, built to be built on."
-          lede="Four parts on one open source codebase: one bot from the command line, many through the API, on chain with Gateway, or from Claude and Telegram."
+          lede="Four composable modules on one open source codebase: CLI for a single bot, REST API for fleets, Gateway for on-chain DEXs, and Condor for AI agents."
         />
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12">
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
-            {PARTS.map((part) => (
-              <li key={part.name}>
-                <Link
-                  href={part.href}
-                  className="group flex items-start gap-4 py-5 transition-colors hover:bg-card/40"
-                >
-                  <span className="mt-0.5 font-mono text-xs font-semibold text-muted-foreground/70">
-                    {part.index}
-                  </span>
-                  <span className="flex flex-1 flex-col gap-1">
-                    <span className="text-base font-bold tracking-tight text-foreground">{part.name}</span>
-                    <span className="text-sm leading-relaxed text-muted-foreground">{part.body}</span>
-                  </span>
-                  <ArrowRight
-                    className="mt-1 size-4 shrink-0 text-primary transition-transform group-hover:translate-x-1"
+        {/* Asymmetric Bento Grid: 2x2 Stack Modules + Python Controller Editor */}
+        <div className="mt-12 grid gap-5 lg:grid-cols-12 lg:items-stretch">
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+            {PARTS.map(({ index, name, tag, body, href, Icon }) => (
+              <Link
+                key={name}
+                href={href}
+                className="bento-card group flex flex-col justify-between rounded-2xl p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex size-9 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-ink-500">
+                      {index} · {tag}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-bold tracking-tight text-ink-0">{name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-400">{body}</p>
+                </div>
+                <span className="mt-6 inline-flex items-center gap-1 font-mono text-xs font-medium text-primary">
+                  Docs
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <figure className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
-            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
-              <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-                A market making controller
-              </span>
-              <a
-                href={CONTROLLER_SOURCE}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
-              >
-                controllers/market_making/pmm_simple.py
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-            </figcaption>
-            <pre className="overflow-x-auto px-4 py-4 font-mono text-[13px] leading-6">
-              <code>
-                {CONTROLLER_LINES.map((line, i) => (
-                  <span key={i} className="block">
-                    <span
-                      aria-hidden="true"
-                      className="mr-4 inline-block w-5 select-none text-right text-muted-foreground/45 tabular-nums"
-                    >
-                      {i + 1}
-                    </span>
-                    <span className={line.startsWith("class ") || line.trim().startsWith("def ") ? "font-semibold text-primary" : "text-foreground"}>
-                      {line || " "}
-                    </span>
-                  </span>
-                ))}
-              </code>
-            </pre>
-            <p className="border-t border-border px-5 py-3.5 text-sm text-muted-foreground">
-              Spreads, order levels and stop-loss come from the base class and its config. You write how each order is
-              placed.{" "}
-              <Link
-                href={docsPages.controllers}
-                className="font-medium text-foreground underline decoration-primary underline-offset-4"
-              >
-                Controllers in the docs
+                </span>
               </Link>
-            </p>
-          </figure>
+            ))}
+          </div>
+
+          {/* Code Editor Bento Card */}
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-ink-800 bg-ink-950 shadow-2xl lg:col-span-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-800 bg-ink-900/70 px-4 py-3">
+              <div className="flex items-center gap-2">
+                <span className="rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                  Python
+                </span>
+                <span className="font-mono text-xs text-ink-200">
+                  controllers/market_making/pmm_simple.py
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CopyButton
+                  value={CONTROLLER_CODE}
+                  label="Copy controller snippet"
+                  className="h-7 rounded-md border border-ink-800 bg-ink-950 px-2 text-xs text-ink-300 hover:border-primary/40 hover:text-ink-0"
+                />
+                <a
+                  href={CONTROLLER_SOURCE}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-ink-800 bg-ink-950 px-2.5 font-mono text-[11px] font-medium text-ink-300 transition-colors hover:border-primary/40 hover:text-ink-0"
+                >
+                  GitHub
+                  <ArrowUpRight className="size-3" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-x-auto bg-ink-999/90 p-5 font-mono text-[12.5px] leading-relaxed">
+              <pre className="m-0">
+                <code>
+                  {CONTROLLER_LINES.map((line, i) => (
+                    <div key={i} className="flex gap-4">
+                      <span
+                        aria-hidden="true"
+                        className="w-5 shrink-0 select-none text-right text-ink-600 tabular-nums"
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="whitespace-pre">{renderHighlightedLine(line)}</span>
+                    </div>
+                  ))}
+                </code>
+              </pre>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-ink-800 bg-ink-950 px-5 py-3 font-mono text-[11px] text-ink-400">
+              <span>V2 Controller Architecture</span>
+              <span className="text-primary">Apache 2.0 · Open Source</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

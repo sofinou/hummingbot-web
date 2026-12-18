@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 
 type Status = { state: "idle" | "loading" | "ok" | "error"; message?: string };
 
-/** Email signup for the newsletter (POST /api/subscribe, a Resend audience). */
 export function NewsletterForm() {
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
@@ -33,7 +32,7 @@ export function NewsletterForm() {
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="newsletter-email" className="sr-only">
           Email address
         </label>
@@ -45,19 +44,19 @@ export function NewsletterForm() {
           autoComplete="email"
           spellCheck={false}
           placeholder="you@example.com"
-          className="h-12 flex-1 rounded-md border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-10 flex-1 rounded-lg border border-border bg-card/80 px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
           type="submit"
           disabled={status.state === "loading"}
-          className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
           {status.state === "loading" ? "Subscribing…" : "Subscribe"}
         </button>
       </div>
       <p
         aria-live="polite"
-        className={`mt-3 min-h-5 text-sm ${status.state === "error" ? "text-destructive" : "text-muted-foreground"}`}
+        className={`mt-2 min-h-4 text-xs ${status.state === "error" ? "text-destructive" : "text-muted-foreground"}`}
       >
         {status.message}
       </p>

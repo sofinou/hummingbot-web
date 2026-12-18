@@ -19,9 +19,9 @@ export const metadata: Metadata = {
     "Open source market making strategies, connectors to 50+ exchanges, and AI agents that run them, self-hosted on your own keys.",
 };
 
-// Resolve the theme before first paint to avoid a flash: stored choice wins,
-// else the OS preference, else the brand's dark default.
-const themeScript = `(function(){try{var s=localStorage.getItem('site-theme');var t=s||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+// Resolve the theme before first paint: explicit user choice in localStorage wins,
+// otherwise default to Hummingbot's dark-first theme.
+const themeScript = `(function(){try{var s=localStorage.getItem('site-theme');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
 
 export default function RootLayout({
   children,
@@ -34,7 +34,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${satoshi.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-primary/25 selection:text-foreground">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <HashAnchor />
         <Analytics id={process.env.NEXT_PUBLIC_GA_ID} />

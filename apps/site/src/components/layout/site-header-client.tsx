@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { cn } from "@hummingbot/ui";
-import { nav, urls, type NavItem } from "@/config/site";
+import { nav, primaryCta, type NavItem } from "@/config/site";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -17,15 +17,10 @@ function matches(pathname: string | null, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
-/** A top-level item is active on its own page or any of its children's. */
 function isActive(pathname: string | null, item: NavItem): boolean {
   return matches(pathname, item.href) || (item.children ?? []).some((c) => matches(pathname, c.href));
 }
 
-/**
- * Closes a popup on Escape (sending focus back to its trigger), on a click
- * or tap outside it, and when keyboard focus moves out of it.
- */
 function useDismiss(
   open: boolean,
   setOpen: (v: boolean) => void,
@@ -56,12 +51,6 @@ function useDismiss(
   }, [open, setOpen, ref, trigger]);
 }
 
-/**
- * Desktop dropdown. A mouse opens it on hover; a click, tap or Enter/Space
- * toggles it. A click right after the hover opened it keeps it open, and
- * touch never goes through hover, so one tap always opens it. Closes on
- * Escape, outside click or focus leaving.
- */
 function NavDropdown({ item, active }: { item: NavItem; active: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -96,23 +85,23 @@ function NavDropdown({ item, active }: { item: NavItem; active: boolean }) {
         aria-current={active ? "true" : undefined}
         onClick={toggle}
         className={cn(
-          "inline-flex items-center gap-1 whitespace-nowrap text-base font-medium text-foreground transition-colors hover:text-primary",
-          active && "underline decoration-primary decoration-2 underline-offset-8",
+          "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground",
+          active && "bg-card text-foreground",
         )}
       >
         {item.label}
-        <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden="true" />
+        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>
       {open && (
-        <div id={menuId} className="absolute left-1/2 top-full z-50 w-80 -translate-x-1/2 pt-3">
-          <ul className="overflow-hidden rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-xl">
+        <div id={menuId} className="absolute left-1/2 top-full z-50 w-72 -translate-x-1/2 pt-2.5">
+          <ul className="overflow-hidden rounded-2xl border border-border/90 bg-popover/95 p-1.5 text-popover-foreground shadow-2xl backdrop-blur-xl">
             {item.children!.map((child) => (
               <li key={child.label}>
                 <Link
                   href={child.href}
                   {...externalProps(child.href)}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-muted"
+                  className="block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-muted/80"
                 >
                   <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
                     {child.label}
@@ -130,7 +119,6 @@ function NavDropdown({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
-/** A mobile-menu section (Docs, About): collapsed until tapped. */
 function MobileSection({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
@@ -142,7 +130,7 @@ function MobileSection({ item, active, onNavigate }: { item: NavItem; active: bo
         aria-controls={listId}
         onClick={() => setExpanded(!expanded)}
         className={cn(
-          "flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-base font-medium text-foreground hover:bg-card hover:text-primary",
+          "flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-card",
           active && "text-primary",
         )}
       >
@@ -159,7 +147,7 @@ function MobileSection({ item, active, onNavigate }: { item: NavItem; active: bo
               href={c.href}
               {...externalProps(c.href)}
               onClick={onNavigate}
-              className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-primary"
+              className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
             >
               {c.label}
             </Link>
@@ -170,12 +158,6 @@ function MobileSection({ item, active, onNavigate }: { item: NavItem; active: bo
   );
 }
 
-
-/**
- * The header in the unified site's design: a sticky frosted bar with the
- * logo, a right-aligned nav with dropdowns, then the
- * GitHub repo with its stars, the theme toggle and the primary button.
- */
 export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -183,7 +165,6 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
   const menuButton = useRef<HTMLButtonElement>(null);
   useDismiss(open, setOpen, headerRef, menuButton);
 
-  // While the mobile menu is open the page behind it doesn't scroll.
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -203,18 +184,12 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
       </a>
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-md"
+        className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65"
       >
-        {/* The bar spans the window (logo and controls near its edges); pages keep max-w-7xl. */}
-        <div className="flex h-16 w-full items-center px-4 md:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
           <Logo />
 
-          {/* The full nav needs about 1200px next to the logo and the right
-              side; below that it lives in the menu button. */}
-          <nav
-            className="ml-8 mr-3 hidden gap-7 xl:flex xl:flex-1 xl:items-center xl:justify-end 2xl:gap-8"
-            aria-label="Primary"
-          >
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
             {nav.map((item) =>
               item.children?.length ? (
                 <NavDropdown key={item.label} item={item} active={isActive(pathname, item)} />
@@ -225,8 +200,8 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                   {...externalProps(item.href)}
                   aria-current={isActive(pathname, item) ? "page" : undefined}
                   className={cn(
-                    "whitespace-nowrap text-base font-medium text-foreground transition-colors hover:text-primary",
-                    isActive(pathname, item) && "underline decoration-primary decoration-2 underline-offset-8",
+                    "whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground",
+                    isActive(pathname, item) && "bg-card text-foreground",
                   )}
                 >
                   {item.label}
@@ -235,10 +210,17 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
             )}
           </nav>
 
-          <div className="-mr-2 ml-auto flex items-center gap-2">
-            <span aria-hidden="true" className="mr-1 hidden h-6 w-px bg-border xl:block" />
-            {githubWidget && <span className="hidden px-2 sm:inline-flex">{githubWidget}</span>}
+          <div className="flex items-center gap-2">
+            {githubWidget && <span className="hidden sm:inline-flex">{githubWidget}</span>}
             <ThemeToggle />
+            <Link
+              href={primaryCta.href}
+              data-cta="header-get-started"
+              className="hidden h-8 items-center justify-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-[0_0_18px_hsl(var(--primary)/0.28)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+            >
+              {primaryCta.label}
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
             <button
               ref={menuButton}
               type="button"
@@ -246,9 +228,9 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen(!open)}
-              className="inline-flex size-9 items-center justify-center rounded-md text-foreground hover:bg-card xl:hidden"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-card/60 text-foreground hover:border-primary/40 xl:hidden"
             >
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+              {open ? <X className="size-4" /> : <Menu className="size-4" />}
             </button>
           </div>
         </div>
@@ -256,7 +238,7 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
         {open && (
           <nav
             id="mobile-menu"
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background px-4 py-4 sm:px-6 xl:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border/70 bg-background/95 px-4 py-4 backdrop-blur-xl sm:px-6 xl:hidden"
             aria-label="Mobile"
           >
             <ul className="flex flex-col gap-1">
@@ -276,7 +258,7 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                       onClick={() => setOpen(false)}
                       aria-current={isActive(pathname, item) ? "page" : undefined}
                       className={cn(
-                        "block rounded-md px-3 py-2.5 text-base font-medium text-foreground hover:bg-card hover:text-primary",
+                        "block rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-card",
                         isActive(pathname, item) && "text-primary",
                       )}
                     >
@@ -285,6 +267,16 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                   </li>
                 ),
               )}
+              <li className="mt-3 border-t border-border pt-3">
+                <Link
+                  href={primaryCta.href}
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  {primaryCta.label}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </li>
             </ul>
           </nav>
         )}

@@ -3,7 +3,6 @@ import { urls } from "@/config/site";
 import { getStrategiesBySlug } from "@/lib/strategy-library";
 import { SectionHeader } from "./section-header";
 
-// Picked from the catalogue for earning without a bet on price.
 const PICKS: { slug: string; earns: string; venue: string; title?: string }[] = [
   { slug: "churn", earns: "Volume, no crypto price risk", venue: "Binance" },
   {
@@ -15,15 +14,11 @@ const PICKS: { slug: string; earns: string; venue: string; title?: string }[] = 
   { slug: "theta-covered-call-hedge-desk", earns: "Funding, hedged with a perp", venue: "Derive" },
 ];
 
-/**
- * Strategies on the home: Botcamp's Strategy Library, where strategies and
- * agents are validated and ready to run.
- */
 export async function StrategiesSection() {
   const strategies = await getStrategiesBySlug(PICKS.map((p) => p.slug));
 
   return (
-    <section id="strategies" className="w-full scroll-mt-16 border-b border-border py-16 md:py-20">
+    <section id="strategies" className="w-full scroll-mt-16 border-b border-border/70 py-18 md:py-24">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <SectionHeader
           eyebrow="Strategy Library · on Botcamp"
@@ -35,15 +30,16 @@ export async function StrategiesSection() {
               data-cta="home-strategy-library"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.25)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Browse the Strategy Library <ArrowRight className="size-4" aria-hidden="true" />
+              Browse Strategy Library
+              <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           }
         />
 
         {strategies.length > 0 && (
-          <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          <ul className="mt-12 grid gap-5 md:grid-cols-3">
             {strategies.map((s) => {
               const pick = PICKS.find((p) => p.slug === s.slug);
               return (
@@ -53,13 +49,14 @@ export async function StrategiesSection() {
                     target="_blank"
                     rel="noreferrer"
                     data-cta={`strategy-${s.slug.slice(0, 32)}`}
-                    className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="bento-card group flex h-full flex-col rounded-2xl p-6 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-foreground">
-                        <BadgeCheck className="size-3.5" aria-hidden="true" /> Validated
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                        <BadgeCheck className="size-3.5" aria-hidden="true" />
+                        Validated
                       </span>
-                      <span className="rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      <span className="rounded-full border border-border/80 bg-background/60 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                         {s.free ? "Free" : "Members"}
                       </span>
                     </span>
@@ -69,9 +66,9 @@ export async function StrategiesSection() {
                     </span>
 
                     {pick && (
-                      <span className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                      <span className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                         <span className="font-semibold text-foreground">{pick.earns}</span>
-                        <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        <span className="rounded-md border border-border/80 bg-background/70 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                           {pick.venue}
                         </span>
                       </span>
@@ -83,10 +80,11 @@ export async function StrategiesSection() {
                       </span>
                     )}
 
-                    <span className="mt-auto flex items-center justify-between border-t border-border/70 pt-4 text-xs text-muted-foreground">
+                    <span className="mt-auto flex items-center justify-between border-t border-border/70 pt-4 font-mono text-xs text-muted-foreground">
                       <span>{s.author ? `by ${s.author}` : "Botcamp Strategy Library"}</span>
-                      <span className="inline-flex items-center gap-1 font-medium text-foreground transition-transform group-hover:translate-x-0.5">
-                        Inspect <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 font-medium text-primary transition-transform group-hover:translate-x-0.5">
+                        Inspect
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
                       </span>
                     </span>
                   </a>
