@@ -6,26 +6,25 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { Hero } from "@/components/home/hero";
 import { ValidationSection } from "@/components/home/validation-section";
 import { BookSection } from "@/components/home/book-section";
+import { PersonasSection } from "@/components/home/personas-section";
 import { WhatIsSection } from "@/components/home/what-is-section";
 import { StrategiesSection } from "@/components/home/strategies-section";
 import { BotcampSection } from "@/components/home/botcamp-section";
 
 /**
- * The home, in the Phase 1 order (GEN-2142): 1. install (one way to start,
- * the install docs, plus a line for visitors who don't run a bot themselves),
- * 2. validation (reported volume, exchanges, backers), then what a bot
- * does on your own token's book and what keeps the funds safe, 3. what
- * Hummingbot is (its parts and a real controller), 4. Botcamp's Strategy
- * Library, then Botcamp: learn it or have it run for you (the only place the
- * home offers that). Each section has one button,
- * to the page that serves that need: /docs/installation, /reporting, /exchanges,
- * the docs or Botcamp. Nothing is said twice.
+ * The home, in the Phase 1 order (GEN-2142):
+ * 1. Install (Hummingbot Client / Condor) + run a market making bot
+ * 2. Validation (reported volume, exchanges, backers)
+ * 3. Pure market making (interactive order book preview, settings, safety)
+ * 4. Who runs Hummingbot (4 core user personas)
+ * 5. What is Hummingbot (dark band: Client, API, Gateway, Condor + pmm_simple)
+ * 6. Botcamp's Strategy Library
+ * 7. Botcamp: learn it or hand it off + 2027 community calendar
  */
 export const metadata: Metadata = {
   alternates: { types: { "text/markdown": "/index.md" } },
 };
 
-// Who publishes the site and what the software is, for search engines and agents.
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -60,6 +59,7 @@ export default function Home() {
         <Hero />
         <ValidationSection />
         <BookSection />
+        <PersonasSection />
         <WhatIsSection />
         <StrategiesSection />
         <BotcampSection />
