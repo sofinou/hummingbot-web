@@ -31,23 +31,18 @@ export function VenueShowcase() {
   };
 
   return (
-    <div className="bento-card bento-sheen mt-6 overflow-hidden rounded-2xl">
-      {/* Header + category tabs */}
-      <div className="flex flex-col justify-between gap-4 border-b border-border/80 bg-background/40 px-6 py-4 lg:flex-row lg:items-center">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-            Supported Venues
-          </span>
-          <span className="hidden text-xs text-muted-foreground sm:inline">
-            One strategy interface across spot, perpetuals, AMMs &amp; CLMMs
-          </span>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+            Venues · {EXCHANGES.length} Documented
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
+            One interface across CEX &amp; DEX.
+          </h2>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Filter supported exchanges by market type"
-          className="flex flex-wrap items-center gap-1"
-        >
+        <div role="tablist" aria-label="Filter venues" className="flex flex-wrap items-center gap-1.5">
           {(["All", ...MARKET_TYPES] as Filter[]).map((tab) => {
             const selected = filter === tab;
             return (
@@ -58,69 +53,42 @@ export function VenueShowcase() {
                 aria-selected={selected}
                 onClick={() => setFilter(tab)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   selected
                     ? "bg-primary text-primary-foreground"
-                    : "border border-border/80 bg-background/60 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                    : "border border-border/70 text-muted-foreground hover:border-primary/40 hover:text-foreground",
                 )}
               >
-                <span>{tab}</span>
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    selected ? "text-primary-foreground/80" : "text-muted-foreground/70",
-                  )}
-                >
-                  {counts[tab]}
-                </span>
+                {tab} <span className="opacity-70">{counts[tab]}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Interactive venue grid */}
-      <div className="flex flex-wrap gap-2 px-6 py-5">
+      <div className="flex flex-wrap gap-2">
         {filtered.map((ex) => (
           <a
             key={ex.slug}
             href={exchangeDocsUrl(ex)}
-            className="group inline-flex items-center gap-2 rounded-lg border border-border/80 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground transition-all hover:border-primary/50 hover:bg-card"
+            className="group inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/30 px-3 py-1.5 font-mono text-xs text-foreground transition-colors hover:border-primary/50 hover:text-primary"
           >
             <span>{ex.name}</span>
-            <span className="font-mono text-[10px] text-muted-foreground">
-              {ex.types.map((t) => t.replace("CLOB ", "").replace(" DEX", "")).join(" · ")}
-            </span>
-            <ArrowUpRight
-              className="size-3 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-              aria-hidden="true"
-            />
+            <ArrowUpRight className="size-3 opacity-40 transition-opacity group-hover:opacity-100" aria-hidden="true" />
           </a>
         ))}
       </div>
 
-      {/* Footer links */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-background/30 px-6 py-3.5 text-xs">
-        <span className="text-muted-foreground">
-          Showing <strong className="font-mono text-foreground">{filtered.length}</strong> of{" "}
-          <strong className="font-mono text-foreground">{EXCHANGES.length}</strong> officially documented venues.
-        </span>
-        <div className="flex flex-wrap items-center gap-5">
-          <Link
-            href={urls.exchanges}
-            className="inline-flex items-center gap-1 font-mono font-medium text-primary transition-opacity hover:opacity-80"
-          >
-            Full exchange directory
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/exchanges#add-your-exchange"
-            className="inline-flex items-center gap-1 font-mono font-medium text-foreground transition-colors hover:text-primary"
-          >
-            Add your exchange
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
+      <div className="flex flex-wrap items-center gap-6 font-mono text-xs">
+        <Link href={urls.exchanges} className="inline-flex items-center gap-1 text-primary hover:opacity-80">
+          All exchanges <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+        <Link
+          href="/exchanges#add-your-exchange"
+          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+        >
+          Add your exchange <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

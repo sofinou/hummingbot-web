@@ -85,29 +85,27 @@ function NavDropdown({ item, active }: { item: NavItem; active: boolean }) {
         aria-current={active ? "true" : undefined}
         onClick={toggle}
         className={cn(
-          "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground",
-          active && "bg-card text-foreground",
+          "inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+          active && "text-foreground",
         )}
       >
         {item.label}
         <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>
       {open && (
-        <div id={menuId} className="absolute left-1/2 top-full z-50 w-72 -translate-x-1/2 pt-2.5">
-          <ul className="overflow-hidden rounded-2xl border border-border/90 bg-popover/95 p-1.5 text-popover-foreground shadow-2xl backdrop-blur-xl">
+        <div id={menuId} className="absolute left-1/2 top-full z-50 w-68 -translate-x-1/2 pt-2.5">
+          <ul className="overflow-hidden rounded-xl border border-border bg-popover/95 p-1.5 text-popover-foreground shadow-2xl backdrop-blur-xl">
             {item.children!.map((child) => (
               <li key={child.label}>
                 <Link
                   href={child.href}
                   {...externalProps(child.href)}
                   onClick={() => setOpen(false)}
-                  className="block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-muted/80"
+                  className="block rounded-lg px-3 py-2 transition-colors hover:bg-muted/70"
                 >
-                  <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
-                    {child.label}
-                  </span>
+                  <span className="block text-sm font-medium text-foreground">{child.label}</span>
                   {child.description && (
-                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{child.description}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{child.description}</span>
                   )}
                 </Link>
               </li>
@@ -184,12 +182,12 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
       </a>
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65"
+        className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+        <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
           <Logo />
 
-          <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary">
             {nav.map((item) =>
               item.children?.length ? (
                 <NavDropdown key={item.label} item={item} active={isActive(pathname, item)} />
@@ -200,8 +198,8 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                   {...externalProps(item.href)}
                   aria-current={isActive(pathname, item) ? "page" : undefined}
                   className={cn(
-                    "whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground",
-                    isActive(pathname, item) && "bg-card text-foreground",
+                    "whitespace-nowrap px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                    isActive(pathname, item) && "text-foreground",
                   )}
                 >
                   {item.label}
@@ -215,10 +213,10 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
             <ThemeToggle />
             <Link
               href={primaryCta.href}
-              data-cta="header-get-started"
-              className="hidden h-8 items-center justify-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-[0_0_18px_hsl(var(--primary)/0.28)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+              data-cta="header-deploy"
+              className="hidden h-8 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-[0_0_20px_hsl(var(--primary)/0.3)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
             >
-              {primaryCta.label}
+              Deploy Bot
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
             <button
@@ -228,7 +226,7 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen(!open)}
-              className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-card/60 text-foreground hover:border-primary/40 xl:hidden"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-border/70 text-foreground hover:border-primary/40 xl:hidden"
             >
               {open ? <X className="size-4" /> : <Menu className="size-4" />}
             </button>
@@ -238,7 +236,7 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
         {open && (
           <nav
             id="mobile-menu"
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border/70 bg-background/95 px-4 py-4 backdrop-blur-xl sm:px-6 xl:hidden"
+            className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-border/60 bg-background/95 px-4 py-4 backdrop-blur-xl sm:px-6 xl:hidden"
             aria-label="Mobile"
           >
             <ul className="flex flex-col gap-1">
@@ -273,7 +271,7 @@ export function SiteHeaderClient({ githubWidget }: { githubWidget?: React.ReactN
                   onClick={() => setOpen(false)}
                   className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
                 >
-                  {primaryCta.label}
+                  Deploy Bot
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </li>

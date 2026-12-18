@@ -5,7 +5,6 @@ import { HashAnchor } from "@/components/layout/hash-anchor";
 import { Analytics } from "@/components/layout/analytics";
 
 const satoshi = localFont({
-  // Latin + Latin-1 subset of Satoshi-Variable.ttf (wght axis kept), as woff2.
   src: "../../../../packages/tokens/fonts/Satoshi-Variable.woff2",
   variable: "--font-satoshi",
   weight: "300 900",
@@ -14,14 +13,13 @@ const satoshi = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hummingbot.org"),
-  title: "Hummingbot — The open source framework for market makers",
+  title: "Hummingbot — Open Source Market Making Engine",
   description:
-    "Open source market making strategies, connectors to 50+ exchanges, and AI agents that run them, self-hosted on your own keys.",
+    "Self-hosted market making infrastructure across 39+ CEX and DEX venues. Apache 2.0, local keys, full order visibility.",
 };
 
-// Resolve the theme before first paint: explicit user choice in localStorage wins,
-// otherwise default to Hummingbot's dark-first theme.
-const themeScript = `(function(){try{var s=localStorage.getItem('site-theme');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+// Always default to dark mode unless the user explicitly toggled hb-theme.
+const themeScript = `(function(){try{var s=localStorage.getItem('hb-theme');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
 
 export default function RootLayout({
   children,

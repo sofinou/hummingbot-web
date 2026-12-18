@@ -25,7 +25,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: "Ecosystem",
     links: [
       { label: "Strategy Library", href: urls.strategyLibrary, external: true },
-      { label: "Learn on Botcamp", href: urls.education, external: true },
+      { label: "Botcamp", href: urls.education, external: true },
       { label: "Hackathons", href: urls.hackathons, external: true },
       { label: "Solutions", href: urls.solutions },
     ],
@@ -43,25 +43,18 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
 
 export function SiteFooter() {
   return (
-    <footer className="relative border-t border-border/80 bg-ink-999">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
-      />
-      <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
+    <footer className="border-t border-border/60 bg-background">
+      <div className="mx-auto max-w-7xl px-4 py-14 md:px-6">
+        <div className="grid gap-12 lg:grid-cols-12">
           <div className="flex flex-col gap-5 lg:col-span-5">
             <Logo />
-            <p className="max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">
-              The open source framework for market makers. Self-hosted trading infrastructure built by market makers worldwide.
+            <p className="max-w-xs text-sm text-muted-foreground">
+              Open source market making infrastructure. Self-hosted, Apache 2.0.
             </p>
-            <div className="max-w-sm pt-1">
-              <p className="mb-2.5 text-xs font-medium text-foreground">
-                Releases, new strategies and hackathon results, once a month.
-              </p>
+            <div className="max-w-sm">
               <NewsletterForm />
             </div>
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2">
               {socials.map(({ label, href, Icon }) => (
                 <a
                   key={label}
@@ -69,21 +62,21 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="inline-flex size-9 items-center justify-center rounded-full border border-border/80 bg-card/50 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex size-8 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                 >
-                  <Icon className="size-4" aria-hidden="true" />
+                  <Icon className="size-3.5" aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7 lg:pl-8">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7 lg:pl-12">
             {COLUMNS.map((col) => (
-              <div key={col.title} className="flex flex-col gap-3.5">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              <div key={col.title} className="flex flex-col gap-3">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                   {col.title}
                 </p>
-                <ul className="flex flex-col gap-2.5 text-sm">
+                <ul className="flex flex-col gap-2 text-sm">
                   {col.links.map((item) => (
                     <li key={item.label}>
                       {item.external ? (
@@ -112,7 +105,7 @@ export function SiteFooter() {
         </div>
 
         {footerLinks.length > 0 && (
-          <nav aria-label="More" className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <nav aria-label="More" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {footerLinks.map(({ label, href }) => (
               <Link
                 key={href}
@@ -126,11 +119,9 @@ export function SiteFooter() {
           </nav>
         )}
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Hummingbot Foundation. Open source under Apache 2.0.</p>
-          <p className="font-mono text-[11px] text-muted-foreground/80">
-            Self-hosted · Trade-only keys · 50+ CEX &amp; DEX
-          </p>
+        <div className="mt-12 flex flex-col justify-between gap-2 border-t border-border/50 pt-6 font-mono text-[11px] text-muted-foreground sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} Hummingbot Foundation · Apache 2.0</p>
+          <p>Self-hosted · Trade-only keys · 39+ CEX &amp; DEX</p>
         </div>
       </div>
     </footer>

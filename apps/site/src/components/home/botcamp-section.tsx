@@ -1,195 +1,81 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, GraduationCap, Wrench } from "lucide-react";
-import { docsPages, urls } from "@/config/site";
-import { SectionHeader } from "./section-header";
-
-const ECOSYSTEM_PATH = [
-  {
-    step: "01",
-    name: "Framework",
-    tier: "Free · Apache 2.0",
-    detail: "Self-hosted Client, API & Gateway",
-    href: docsPages.installation,
-    external: false,
-  },
-  {
-    step: "02",
-    name: "Strategy Library",
-    tier: "Free & Members",
-    detail: "Validated V2 controllers ready to deploy",
-    href: urls.strategyLibrary,
-    external: true,
-  },
-  {
-    step: "03",
-    name: "Botcamp",
-    tier: "Live Cohorts",
-    detail: "Courses, certification & hackathons",
-    href: urls.education,
-    external: true,
-  },
-  {
-    step: "04",
-    name: "Solutions",
-    tier: "Managed & Custom",
-    detail: "Liquidity ops & exchange connectors",
-    href: urls.solutions,
-    external: false,
-  },
-];
-
-const OFFERS = [
-  {
-    id: "education",
-    label: "Learn it",
-    title: "Learn market making",
-    body: "Courses, cohorts and hackathons where you build, backtest and deploy strategies on Hummingbot. Certified builders publish in the Strategy Library.",
-    cta: "Explore Botcamp",
-    href: urls.education,
-    primary: true,
-    Icon: GraduationCap,
-  },
-  {
-    id: "run-for-you",
-    label: "Hand it off",
-    title: "Have it run for you",
-    body: "Botcamp's team runs market making for token projects and exchanges, builds custom connectors and hosts ecosystem hackathons.",
-    cta: "See Botcamp Solutions",
-    href: urls.solutions,
-    primary: false,
-    Icon: Wrench,
-  },
-];
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { urls } from "@/config/site";
 
 const CALENDAR = [
-  { month: "Feb 2027", event: "Cohort 14", note: "3-week live market making cohort", href: urls.education, step: "01" },
-  { month: "Mar 2027", event: "Hackathon", note: "Build and ship strategies live", href: urls.hackathons, step: "02" },
-  { month: "Apr 2027", event: "Competition", note: "Live trading cup across venues", href: urls.hackathons, step: "03" },
-  { month: "Aug 2027", event: "Cohort 15", note: "Second season kickoff", href: urls.education, step: "04" },
+  { month: "Feb 2027", event: "Cohort 14", note: "3-week live cohort", href: urls.education },
+  { month: "Mar 2027", event: "Hackathon", note: "Build & ship strategies", href: urls.hackathons },
+  { month: "Apr 2027", event: "Competition", note: "Live trading cup", href: urls.hackathons },
+  { month: "Aug 2027", event: "Cohort 15", note: "Season 2 kickoff", href: urls.education },
 ];
 
 export function BotcampSection() {
   return (
-    <section
-      id="botcamp"
-      className="w-full scroll-mt-16 border-b border-border/70 bg-ink-950/50 py-20 md:py-26"
-    >
+    <section id="botcamp" className="w-full scroll-mt-16 bg-background py-18 md:py-22">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <SectionHeader
-          eyebrow="Ecosystem & Botcamp"
-          title="Start open source. Scale as far as you need."
-          lede="From free self-hosted tooling to validated strategies, live cohorts, and managed liquidity operations."
-        />
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+          Botcamp &amp; 2027 Roadmap
+        </p>
+        <h2 className="mt-2 text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
+          Learn it, or hand it off.
+        </h2>
 
-        {/* Clear 4-step Ecosystem Path */}
-        <div className="mt-12 overflow-hidden rounded-2xl border border-border/80 bg-card/50">
-          <div className="grid grid-cols-1 divide-y divide-border/70 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            {ECOSYSTEM_PATH.map((stage) => {
-              const content = (
-                <div className="group flex h-full flex-col justify-between gap-2 px-5 py-4 transition-colors hover:bg-primary/[0.04]">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-                      {stage.step} · {stage.tier}
-                    </span>
-                    <ArrowUpRight
-                      className="size-3.5 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <p className="text-base font-bold tracking-tight text-foreground">{stage.name}</p>
-                  <p className="text-xs text-muted-foreground">{stage.detail}</p>
-                </div>
-              );
-              return stage.external ? (
-                <a key={stage.name} href={stage.href} target="_blank" rel="noreferrer" className="block">
-                  {content}
-                </a>
-              ) : (
-                <Link key={stage.name} href={stage.href} className="block">
-                  {content}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Two elevated dark feature cards */}
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
-          {OFFERS.map(({ id, label, title, body, cta, href, primary, Icon }) => (
-            <article
-              key={id}
-              id={id}
-              className="bento-card bento-sheen relative flex scroll-mt-24 flex-col gap-4 overflow-hidden rounded-2xl p-8"
+        {/* Minimal horizontal 2027 timeline */}
+        <div className="mt-8 grid border-y border-border/70 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-border/70">
+          {CALENDAR.map((item) => (
+            <a
+              key={item.event}
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex flex-col gap-1 border-b border-border/60 px-5 py-5 transition-colors last:border-b-0 hover:bg-card/30 sm:odd:border-r lg:border-b-0 lg:odd:border-r-0"
             >
-              {primary && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-primary/10 blur-3xl"
-                />
-              )}
-              <div className="relative flex items-center justify-between gap-2">
-                <span className="inline-flex size-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  {label}
-                </span>
-              </div>
-              <h3 className="relative mt-2 text-2xl font-bold tracking-tight text-foreground">{title}</h3>
-              <p className="relative flex-1 text-pretty text-base leading-relaxed text-muted-foreground">{body}</p>
-              <Link
-                href={href}
-                {...(/^https?:/.test(href) ? { target: "_blank", rel: "noreferrer" } : {})}
-                data-cta={id}
-                className={
-                  primary
-                    ? "relative mt-2 inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.25)] transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    : "relative mt-2 inline-flex h-11 w-fit items-center justify-center gap-2 rounded-full border border-border/90 bg-background/70 px-6 text-sm font-medium text-foreground transition-all hover:border-primary/40 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                }
-              >
-                {cta}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </article>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
+                {item.month}
+              </span>
+              <span className="inline-flex items-center gap-1 text-base font-bold text-foreground">
+                {item.event}
+                <ArrowUpRight className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true" />
+              </span>
+              <span className="text-xs text-muted-foreground">{item.note}</span>
+            </a>
           ))}
         </div>
 
-        {/* 2027 Community Roadmap Timeline */}
-        <div className="bento-card bento-sheen mt-6 overflow-hidden rounded-2xl">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-background/40 px-6 py-3.5">
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-              <span className="live-dot size-1.5 rounded-full bg-primary" aria-hidden="true" />
-              2027 Community Calendar
+        {/* Clean 2-column hairline split for Botcamp & Solutions */}
+        <div className="mt-10 grid gap-8 md:grid-cols-2 md:divide-x md:divide-border/60">
+          <div id="education" className="flex scroll-mt-24 flex-col gap-3 md:pr-8">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              01 · Education
             </span>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              Two seasons a year: Cohort → Hackathon → Competition
-            </span>
+            <h3 className="text-xl font-bold tracking-tight text-foreground">Botcamp</h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Live cohorts, courses and hackathons to build, backtest and ship production strategies.
+            </p>
+            <a
+              href={urls.education}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex h-10 w-fit items-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.25)] transition-all hover:bg-primary/90"
+            >
+              Explore Botcamp <ArrowRight className="size-3.5" aria-hidden="true" />
+            </a>
           </div>
-          <div className="grid grid-cols-1 divide-y divide-border/70 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            {CALENDAR.map((item) => (
-              <a
-                key={item.event}
-                href={item.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex flex-col gap-2 px-6 py-5 transition-colors hover:bg-primary/[0.04]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-border/80 bg-background/70 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-                    {item.month}
-                  </span>
-                  <span className="font-mono text-[11px] text-muted-foreground/60">{item.step}</span>
-                </div>
-                <span className="mt-1 inline-flex items-center gap-1.5 text-base font-bold tracking-tight text-foreground">
-                  {item.event}
-                  <ArrowUpRight
-                    className="size-3.5 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className="text-xs leading-relaxed text-muted-foreground">{item.note}</span>
-              </a>
-            ))}
+
+          <div id="run-for-you" className="flex scroll-mt-24 flex-col gap-3 border-t border-border/60 pt-8 md:border-t-0 md:pl-8 md:pt-0">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              02 · Managed &amp; Custom
+            </span>
+            <h3 className="text-xl font-bold tracking-tight text-foreground">Solutions</h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Managed liquidity operations, certified exchange connectors and custom engineering.
+            </p>
+            <Link
+              href={urls.solutions}
+              className="mt-2 inline-flex h-10 w-fit items-center gap-2 rounded-full border border-border/80 px-5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-card/50"
+            >
+              See Solutions <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>
